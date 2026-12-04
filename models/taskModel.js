@@ -45,6 +45,6 @@ const Task = sequelize.define('Task', {
         onDelete: 'CASCADE'
     }
 
-})
+}, {tableName: 'tasks'})
 
 export default Task;
