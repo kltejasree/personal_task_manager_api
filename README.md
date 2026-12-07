@@ -373,9 +373,5 @@ The main database tables are:
 
 Each task is associated with a user through a foreign key.
 
-## Future Improvements
 
-- Add pagination for task retrieval.
-- Implement task reminder functionality.
-- Use shared storage for rate limiting in multi-instance deployments.
 
