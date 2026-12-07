@@ -12,7 +12,7 @@ const createTaskService = async (taskData, userId) => {
     if (!title || !priority || !dueDate || !status) {
         
         throw new AppError("All fields are required", 400);
-    }
+    };
 
     // Priority validation
     const priorityValues = ["low", "high", "medium"];
@@ -23,16 +23,20 @@ const createTaskService = async (taskData, userId) => {
             `Priority values should be in ${priorityValues.join(', ')}`,400
         
         );
-    }
+    };
 
     // Status validation
     const statusValues = ["pending", "completed"];
 
     if (!statusValues.includes(status)) {
-        throw new Error(
+        throw new AppError(
             `Status values should be in ${statusValues.join(', ')}`, 400
         );
-    }
+    };
+
+    if(dueDate && isNaN(Date.parse(dueDate))) {
+        throw new AppError("Invalid due date", 400)
+    };
 
     const newTask = await Task.create({
         ...taskData,
@@ -54,11 +58,11 @@ const getAllTasksService = async (userId, filters, sortBy, order) => {
 
     if (priority) {
         whereCondition.priority = priority;
-    }
+    };
 
     if (status) {
         whereCondition.status = status;
-    }
+    };
 
     // Date filtering
     if (fromDate && toDate) {
@@ -73,7 +77,7 @@ const getAllTasksService = async (userId, filters, sortBy, order) => {
         whereCondition.dueDate = {
             [Op.lte]: toDate
         };
-    }
+    };
 
     // Sorting
     const orderCondition = [];
@@ -91,7 +95,7 @@ const getAllTasksService = async (userId, filters, sortBy, order) => {
         ]);
     } else if (sortBy && order) {
         orderCondition.push([sortBy, order]);
-    }
+    };
 
     const tasks = await Task.findAll({
         where: whereCondition,
@@ -120,7 +124,7 @@ const getParticularTaskService = async (taskId, userId) => {
 const updateTaskService = async (taskId, userId, taskData) => {
     if(!taskData || Object.keys(taskData).length === 0) {
         throw new AppError("At least one field is required", 400)
-    }
+    };
 
     const allowedFields = ['title', 'description', 'priority', 'dueDate', 'status'];
     const fields = Object.keys(taskData);
@@ -129,22 +133,22 @@ const updateTaskService = async (taskId, userId, taskData) => {
     );
     if(invalidFields.length > 0) {
         throw new AppError(`You cannot update these fields: ${invalidFields.join(', ')}`, 400)
-    }
+    };
     
 
     const priority = ["low", "high", "medium"];
     if(taskData.priority && !priority.includes(taskData.priority)) {
         throw new AppError(`Priority values must be in ${priority.join(', ')}`, 400)
-    }
+    };
 
     const status = ["pending", "completed"];
     if(taskData.status && !status.includes(taskData.status)) {
         throw new AppError(`Status Values must be in ${status.join(', ')}`, 400)
-    }
+    };
 
     if(taskData.dueDate && isNaN(Date.parse(taskData.dueDate))) {
         throw new AppError("Invalid due date", 400)
-    }
+    };
     const updatedTask = await Task.update(
         taskData,
         {
@@ -157,7 +161,7 @@ const updateTaskService = async (taskId, userId, taskData) => {
 
     if (updatedTask[0] === 0) {
         return null;
-    }
+    };
 
     const updatedDetails = await Task.findOne({
         where: {

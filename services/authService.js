@@ -2,30 +2,31 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/index.js';
 import AppError from '../utils/AppError.js';
+import config from '../config/index.js';
 
 
 const registerUser = async (username, email, password) => {
 
     if(!username) {
         throw new AppError("Username is required", 400)
-    }
+    };
 
     if(!email) {
         throw new AppError("Email is required", 400)
-    }
+    };
 
     if(!password) {
         throw new AppError("Password is required", 400)
-    }
+    };
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if(!emailRegex.test(email)) {
         throw new AppError("Invalid email format", 400)
-    }
+    };
 
     if(password.length < 8) {
         throw new AppError("Password must contain at least 8 characters", 400)
-    }
+    };
 
 
 
@@ -37,7 +38,7 @@ const registerUser = async (username, email, password) => {
 
     if (existingUser) {
         throw new AppError('Email already exists', 409);
-    }
+    };
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -54,11 +55,11 @@ const registerUser = async (username, email, password) => {
 const loginUser = async (username, password) => {
     if(!username) {
         throw new AppError("Username is required", 400)
-    }
+    };
 
     if(!password) {
         throw new AppError("Password is required", 400)
-    }
+    };
 
     const user = await User.findOne({
         where: {
@@ -68,16 +69,16 @@ const loginUser = async (username, password) => {
 
     if (!user) {
         throw new AppError('Invalid username or password', 401);
-    }
+    };
 
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
         throw new AppError('Invalid username or password', 401);
-    }
+    };
 
-    const signature = process.env.JWT_SECRET;
-    const tokenExpiration = process.env.JWT_EXPIRES_IN;
+    const signature = config.jwt.secret;
+    const tokenExpiration = config.jwt.expiresIn;
 
     const jwtToken = jwt.sign(
         {
