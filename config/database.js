@@ -1,13 +1,15 @@
 import { Sequelize } from "sequelize";
+import config from "./index.js";
 
 const sequelize = new Sequelize(
-    process.env.DB_NAME,
-    process.env.DB_USER,
-    process.env.DB_PASSWORD,
+    config.database.database,
+    config.database.username,
+    config.database.password,
+    
     {
-        host: process.env.DB_HOST,
+        host: config.database.host,
         dialect: 'mysql',
-        port: process.env.DB_PORT,
+        port: config.database.port,
         dialectOptions: {
             allowPublicKeyRetrieval: true
         }
