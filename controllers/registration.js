@@ -1,4 +1,5 @@
 import { registerUser } from '../services/authService.js';
+import logger from '../utils/logger.js';
 
 const register = async (req, res) => {
     try {
@@ -8,9 +9,10 @@ const register = async (req, res) => {
             return res.status(400).json({
                 message: 'All fields are required'
             });
-        }
+        };
 
         const newUser = await registerUser(username, email, password);
+        logger.info("Registration Successful")
 
         return res.status(201).json({
             message: 'Registration Successful',
@@ -18,7 +20,7 @@ const register = async (req, res) => {
                 id: newUser.id,
                 username: newUser.username,
                 email: newUser.email
-            }
+            },
         });
 
     } catch (err) {
@@ -26,14 +28,14 @@ const register = async (req, res) => {
             return res.status(409).json({
                 message: err.message
             });
-        }
+        };
 
         return res.status(500).json({
             message: 'Registration Failed',
             error: err.message
         });
-    }
+    };
 };
 
-export {register}
+export {register};
 

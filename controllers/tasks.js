@@ -1,4 +1,4 @@
-
+import 'dotenv/config.js'
 import {
     createTaskService,
     getAllTasksService,
@@ -6,10 +6,11 @@ import {
     updateTaskService,
     deleteTaskService
 } from "../services/taskService.js";
+import logger from '../utils/logger.js';
 
 
 // Create Task
-const createTask = async (req, res) => {
+const createTask = async (req, res, next) => {
     try {
         const { title, description, priority, dueDate, status } = req.body;
 
@@ -23,7 +24,7 @@ const createTask = async (req, res) => {
             },
             req.user.id
         );
-
+        logger.info(`Task created successfully by user ${req.user.id}`);
         return res.status(201).json({
             message: "Task saved Successfully",
             details: {
@@ -39,7 +40,7 @@ const createTask = async (req, res) => {
 
 
 // Get All Tasks
-const getAllTasks = async (req, res) => {
+const getAllTasks = async (req, res, next) => {
     try {
         const {
             priority,
@@ -56,6 +57,7 @@ const getAllTasks = async (req, res) => {
             sortBy,
             order
         );
+        logger.info(`Tasks fetched successfully for user ${req.user.id}`);
 
         if (tasks.length === 0) {
             return res.status(200).json({
@@ -74,8 +76,8 @@ const getAllTasks = async (req, res) => {
 };
 
 
-// Get Particular Task
-const getParticularTask = async (req, res) => {
+// Get Task by ID
+const getParticularTask = async (req, res, next) => {
     try {
         const taskId = req.params.id;
 
@@ -90,6 +92,7 @@ const getParticularTask = async (req, res) => {
             });
         }
 
+        logger.info(`Task ${req.params.id} fetched successfully by user ${req.user.id}`);
         return res.status(200).json({
             message: "Successfully fetched",
             task
@@ -102,7 +105,7 @@ const getParticularTask = async (req, res) => {
 
 
 // Update Task
-const updateTask = async (req, res) => {
+const updateTask = async (req, res, next) => {
     try {
         const taskId = req.params.id;
 
@@ -117,6 +120,7 @@ const updateTask = async (req, res) => {
                 message: `Task not found with ID ${taskId}`
             });
         }
+        logger.info(`Task ${req.params.id} updated successfully by user ${req.user.id}`);
 
         return res.status(200).json({
             message: "Task details Updated Successfully",
@@ -130,7 +134,7 @@ const updateTask = async (req, res) => {
 
 
 // Delete Task
-const deleteTask = async (req, res) => {
+const deleteTask = async (req, res, next) => {
     try {
         const taskId = req.params.id;
 
@@ -144,7 +148,7 @@ const deleteTask = async (req, res) => {
                 message: `Task not found with ID ${taskId}`
             });
         }
-
+        logger.info(`Task ${req.params.id} deleted successfully by user ${req.user.id}`);
         return res.status(200).json({
             message: "Task deleted successfully"
         });
