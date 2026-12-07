@@ -5,7 +5,8 @@ import {
     getAllTasks,
     getParticularTask,
     updateTask,
-    deleteTask
+    deleteTask,
+    
 } from '../controllers/tasks.js'
 
 const router = express.Router();
@@ -25,12 +26,17 @@ const updateTaskRoute = router.put('/tasks/:id', authMiddleware, updateTask)
 //delete task
 const deleteTaskRoute = router.delete('/tasks/:id', authMiddleware, deleteTask);
 
+
+
+
 export {
     createTaskRoute,
     getTasksRoute,
     getTaskByIdRoute,
     updateTaskRoute,
-    deleteTaskRoute
+    deleteTaskRoute,
+   
+
 
 };
 

@@ -1,52 +1,39 @@
-import bcrypt from 'bcrypt';
-import { User } from '../models/index.js';
+import { registerUser } from '../services/authService.js';
 
-const register = async(req, res) => {
+const register = async (req, res) => {
     try {
-        const {username, email, password} = req.body;
+        const { username, email, password } = req.body;
 
-        if(!username || !email || !password) {
+        if (!username || !email || !password) {
             return res.status(400).json({
-                message: "All fields are required"
-            })
-        }
-
-        const existingUser = await User.findOne({
-            where: {
-                email
-            }
-        })
-
-        if(!existingUser) {
-            const hashedPassword = await bcrypt.hash(password, 10);
-            const newUser = await User.create({
-                username,
-                email,
-                password: hashedPassword
+                message: 'All fields are required'
             });
-
-
-            return res.status(201).json({
-                message: "Registration Successful",
-                user: {
-                    id: newUser.id,
-                    username: newUser.username,
-                    email: newUser.email
-                }
-
-            })
-        } else {
-            return res.status(409).json({
-                "message": "User already Exist"
-            })
         }
-        
-    } catch(err) {
-        res.status(500).json({
-            message: "Registration Failed",
+
+        const newUser = await registerUser(username, email, password);
+
+        return res.status(201).json({
+            message: 'Registration Successful',
+            user: {
+                id: newUser.id,
+                username: newUser.username,
+                email: newUser.email
+            }
+        });
+
+    } catch (err) {
+        if (err.message === 'User already exists') {
+            return res.status(409).json({
+                message: err.message
+            });
+        }
+
+        return res.status(500).json({
+            message: 'Registration Failed',
             error: err.message
         });
     }
 };
 
-export { register };
+export {register}
+

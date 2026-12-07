@@ -7,12 +7,17 @@ import {
     getTasksRoute,
     getTaskByIdRoute,
     updateTaskRoute,
-    deleteTaskRoute
+    deleteTaskRoute,
+
 } from './routes/taskRoute.js'
+import { errorHandler } from './middleware/errorMiddleware.js';
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './config/swagger.js';
 
 //Middleware
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 //Routes
 app.use('/auth', registerRoute)
@@ -22,6 +27,9 @@ app.use('/', getTasksRoute)
 app.use('/', getTaskByIdRoute)
 app.use('/', updateTaskRoute)
 app.use('/', deleteTaskRoute)
+
+//global error handler 
+app.use(errorHandler);
 
 
 

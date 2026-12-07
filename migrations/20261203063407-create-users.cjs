@@ -4,7 +4,7 @@ const { DataTypes } = require('sequelize');
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
+  async up (queryInterface) {
 
     await queryInterface.createTable('users', {
       id: {
@@ -44,7 +44,7 @@ module.exports = {
     
   },
 
-  async down (queryInterface, Sequelize) {
+  async down (queryInterface) {
      await queryInterface.dropTable('users');
      
   }
