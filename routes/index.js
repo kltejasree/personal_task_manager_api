@@ -1,21 +1,23 @@
-import { Router } from 'express';
+import {Router} from 'express';
 import registerRoute from './registerRoute.js';
-import { loginRoute } from './loginRoute.js';
+import {loginRoute} from './loginRoute.js';
 import {
-    createTaskRoute,
-    getTasksRoute,
-    getTaskByIdRoute,
-    updateTaskRoute,
-    deleteTaskRoute,
+  createTaskRoute,
+  getTasksRoute,
+  getTaskByIdRoute,
+  updateTaskRoute,
+  deleteTaskRoute,
 
 } from './taskRoute.js';
 const router = Router();
 
-//Authentication routes
+// Authentication routes
+
 router.use('/auth', registerRoute);
 router.use('/auth', loginRoute);
 
-//Task routes
+// Task routes
+
 router.use('/', createTaskRoute);
 router.use('/', getTasksRoute);
 router.use('/', getTaskByIdRoute);

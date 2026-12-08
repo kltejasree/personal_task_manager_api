@@ -1,100 +1,89 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { User } from '../models/index.js';
+import {User} from '../models/index.js';
 import AppError from '../utils/AppError.js';
 import config from '../config/index.js';
-
+import {
+  registerSchema,
+  loginSchema,
+} from '../validations/authValidations.js';
 
 const registerUser = async (username, email, password) => {
+  const {error, value} = registerSchema.validate({
+    username,
+    email,
+    password,
+  });
 
-    if(!username) {
-        throw new AppError("Username is required", 400)
-    };
+  if (error) {
+    throw new AppError(error.details[0].message, 400);
+  }
 
-    if(!email) {
-        throw new AppError("Email is required", 400)
-    };
+  const existingUser = await User.findOne({
+    where: {
+      email: value.email,
+    },
+  });
 
-    if(!password) {
-        throw new AppError("Password is required", 400)
-    };
+  if (existingUser) {
+    throw new AppError('Email already exists', 409);
+  }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if(!emailRegex.test(email)) {
-        throw new AppError("Invalid email format", 400)
-    };
+  const hashedPassword = await bcrypt.hash(value.password, 10);
 
-    if(password.length < 8) {
-        throw new AppError("Password must contain at least 8 characters", 400)
-    };
+  const newUser = await User.create({
+    username: value.username,
+    email: value.email,
+    password: hashedPassword,
+  });
 
-
-
-    const existingUser = await User.findOne({
-        where: {
-            email
-        }
-    });
-
-    if (existingUser) {
-        throw new AppError('Email already exists', 409);
-    };
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const newUser = await User.create({
-        username,
-        email,
-        password: hashedPassword
-    });
-
-    return newUser;
+  return newUser;
 };
-
 
 const loginUser = async (username, password) => {
-    if(!username) {
-        throw new AppError("Username is required", 400)
-    };
+  const {error, value} = loginSchema.validate({
+    username,
+    password,
+  });
 
-    if(!password) {
-        throw new AppError("Password is required", 400)
-    };
+  if (error) {
+    throw new AppError(error.details[0].message, 400);
+  }
 
-    const user = await User.findOne({
-        where: {
-            username
-        }
-    });
+  const user = await User.findOne({
+    where: {
+      username: value.username,
+    },
+  });
 
-    if (!user) {
-        throw new AppError('Invalid username or password', 401);
-    };
+  if (!user) {
+    throw new AppError('Invalid username or password', 401);
+  }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+  const isMatch = await bcrypt.compare(value.password, user.password);
 
-    if (!isMatch) {
-        throw new AppError('Invalid username or password', 401);
-    };
+  if (!isMatch) {
+    throw new AppError('Invalid username or password', 401);
+  }
 
-    const signature = config.jwt.secret;
-    const tokenExpiration = config.jwt.expiresIn;
+  const signature = config.jwt.secret;
+  const tokenExpiration = config.jwt.expiresIn;
 
-    const jwtToken = jwt.sign(
-        {
-            id: user.id,
-            username: user.username
-        },
-        signature,
-        {
-            expiresIn: tokenExpiration
-        }
-    );
+  const jwtToken = jwt.sign(
+      {
+        id: user.id,
+        username: user.username,
+      },
+      signature,
+      {
+        expiresIn: tokenExpiration,
+      },
+  );
 
-    return {
-        user,
-        token: jwtToken
-    };
+  return {
+    user,
+    token: jwtToken,
+  };
 };
 
-export { registerUser, loginUser };
+export {registerUser, loginUser};
