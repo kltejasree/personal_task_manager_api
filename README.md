@@ -1,58 +1,63 @@
 # Personal Task Manager API
 
-A RESTful API built using **Node.js, Express.js, Sequelize, and MySQL** that allows users to manage their personal tasks securely.
+A RESTful API built using **Node.js, Express.js, Sequelize, and MySQL** that allows users to securely manage their personal tasks.
 
 Users can register, log in, create tasks, update tasks, delete tasks, and retrieve tasks with filtering and sorting options.
 
 ## Features
 
-### Authentication
+### 1. Authentication
 - User registration and login.
 - Password hashing using bcrypt.
 - JWT-based authentication.
 - Protected task routes.
+- Users can access only their own tasks.
 
-### Task Management
+### 2. Task Management
 - Create new tasks.
 - Retrieve all tasks.
 - Retrieve a particular task by ID.
 - Update existing tasks.
 - Delete tasks.
-- Users can access and manage only their own tasks.
+- Associate tasks with individual users.
 
-### Filtering and Sorting
+### 3. Filtering and Sorting
 - Filter tasks by priority.
 - Filter tasks by status.
 - Filter tasks by due-date range.
 - Sort tasks by priority.
 - Sort tasks by due date in ascending or descending order.
 
-### Validation and Error Handling
-- Validate user registration and login inputs.
-- Validate task creation and update requests.
-- Validate filtering and sorting parameters.
-- Centralized error handling using a custom `AppError` class and global error middleware.
+### 4. Validation and Error Handling
+- Joi validation for user registration and login.
+- Joi validation for task creation and update requests.
+- Validation of filtering and sorting parameters.
+- Centralized error handling using a custom `AppError` class.
+- Global error-handling middleware.
 
-### API Documentation
+### 5. API Documentation
 - Swagger documentation for all API endpoints.
 - JWT authentication support in Swagger UI.
 - Test API endpoints directly through Swagger UI.
 
-### Logging
+### 6. Logging
 - Winston logging for authentication and task CRUD operations.
 - Display log messages in the terminal.
 - Store general application logs in `combined.log`.
 - Store error logs separately in `error.log`.
 
-### Rate Limiting
-- Implemented manual rate limiting without external rate-limiting libraries.
+### 7. Rate Limiting
+- Manual rate limiting without external rate-limiting libraries.
 - Tracks requests using client IP addresses.
 - Allows a maximum of 5 requests within a 1-minute window per IP.
 - Returns HTTP 429 when the request limit is exceeded.
 - Applied to authentication routes.
 
-### Code Quality
-- ESLint configured for identifying code errors and maintaining code quality.
+**Note:** The current implementation uses in-memory storage. Request counters are lost when the application restarts, and separate server instances maintain separate counters.
+
+### 8. Code Quality
+- ESLint configured for identifying potential code errors.
+- Follows consistent JavaScript coding standards.
 
 ## Technologies Used
 
@@ -65,6 +70,7 @@ Users can register, log in, create tasks, update tasks, delete tasks, and retrie
 | MySQL2 | MySQL database driver |
 | bcrypt | Password hashing |
 | JSON Web Token | Authentication |
+| Joi | Request data validation |
 | dotenv | Environment variable management |
 | Swagger | API documentation |
 | Nodemon | Automatic server restart |
@@ -95,7 +101,7 @@ Personal_Task_Manager_API/
 ├── migrations/
 │
 ├── models/
-    ├── index.js
+│   ├── index.js
 │   ├── taskModel.js
 │   └── userModel.js
 │
@@ -120,11 +126,10 @@ Personal_Task_Manager_API/
 │
 ├── .env
 ├── .gitignore
+├── .sequelizerc
 ├── eslint.config.js
 ├── app.js
 └── package.json
-├── .squelizeerc
-
 ```
 
 ## Installation and Setup
@@ -132,13 +137,13 @@ Personal_Task_Manager_API/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/kltejasree/personal_task_manager_api
+git clone https://github.com/kltejasree/personal_task_manager_api.git
 ```
 
 ### 2. Navigate to the project directory
 
 ```bash
-cd Personal_Task_Manager_API
+cd personal_task_manager_api
 ```
 
 ### 3. Install dependencies
@@ -166,7 +171,9 @@ JWT_SECRET=your_secret_key
 JWT_EXPIRES_IN=1h
 ```
 
-Replace the example values with your actual configuration. Make sure the environment variable names match those used in your application configuration.
+Replace the example values with your actual configuration. Make sure the environment variable names match those used in your application.
+
+**Important:** Do not commit your `.env` file or expose your database credentials and JWT secret.
 
 ### 5. Create the database
 
@@ -223,13 +230,13 @@ All task endpoints require JWT authentication.
 | PUT | `/tasks/:id` | Update a task |
 | DELETE | `/tasks/:id` | Delete a task |
 
-## Task Request Example
+## Task Request Examples
 
-### Create a Task
+### 1. Create a Task
 
 **Endpoint:**
 
-```text
+```http
 POST /tasks
 ```
 
@@ -245,11 +252,11 @@ POST /tasks
 }
 ```
 
-### Get Tasks with Filters
+### 2. Get Tasks with Filters
 
 **Endpoint:**
 
-```text
+```http
 GET /tasks?priority=high&status=pending
 ```
 
@@ -267,6 +274,8 @@ Available query parameters:
 ## Authentication
 
 This project uses JSON Web Tokens (JWT) to protect task-related endpoints.
+
+Authentication steps:
 
 1. Register a new user.
 2. Log in using the registered credentials.
@@ -333,6 +342,8 @@ Sensitive information such as passwords, JWT tokens, and secret keys should neve
 
 The application uses centralized error-handling middleware to manage API errors.
 
+A custom `AppError` class is used to create application errors with appropriate HTTP status codes.
+
 Common HTTP status codes:
 
 | Status Code | Description |
@@ -341,6 +352,7 @@ Common HTTP status codes:
 | 201 | Resource created successfully |
 | 400 | Bad request |
 | 401 | Unauthorized |
+| 403 | Forbidden |
 | 404 | Resource not found |
 | 409 | Conflict |
 | 429 | Too many requests |
@@ -364,7 +376,7 @@ npm run lint:fix
 
 ## Database
 
-The application uses MySQL as its database and Sequelize as the ORM.
+The application uses MySQL as its relational database and Sequelize as the ORM.
 
 The main database tables are:
 
@@ -373,5 +385,5 @@ The main database tables are:
 
 Each task is associated with a user through a foreign key.
 
-
+Database migrations are used to manage changes to the database schema.
 
