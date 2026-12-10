@@ -2,6 +2,20 @@ const requestCounts = {};
 const limit = 5;
 const windowMS = 60 * 1000;
 
+// Cleanup expired IP entries every 60 seconds
+setInterval(() => {
+  const currentTime = Date.now();
+
+  Object.keys(requestCounts).forEach((ipAddress) => {
+    const elapsedTime =
+      currentTime - requestCounts[ipAddress].startTime;
+
+    if (elapsedTime >= windowMS) {
+      delete requestCounts[ipAddress];
+    }
+  });
+}, windowMS).unref();
+
 const rateLimiter = (req, res, next) => {
   const ipAddress = req.ip;
   const currentTime = Date.now();
