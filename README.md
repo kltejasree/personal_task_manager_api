@@ -86,16 +86,16 @@ Personal_Task_Manager_API/
 │   ├── index.js
 │   ├── database.js
 │   ├── config.cjs
-│   └── swagger.js
+│ 
 │
 ├── controllers/
-│   ├── login.js
-│   ├── registration.js
-│   └── tasks.js
+│   ├── loginController.js
+│   ├── registrationController.js
+│   └── taskController.js
 │
 ├── middleware/
 │   ├── authMiddleware.js
-│   ├── errorHandler.js
+│   ├── errorMiddleware.js
 │   └── rateLimiter.js
 │
 ├── migrations/
@@ -107,29 +107,39 @@ Personal_Task_Manager_API/
 │
 ├── routes/
 │   ├── index.js
-│   ├── loginRoute.js
-│   ├── registerRoute.js
-│   └── taskRoute.js
+│   ├── loginRoutes.js
+│   ├── registerRoutes.js
+│   └── taskRoutes.js
 │
 ├── services/
 │   ├── authService.js
 │   └── taskService.js
 │
+├── swagger/
+│   ├── swagger.js
+|
 ├── utils/
-│   ├── AppError.js
+│   ├── appError.js
 │   ├── logger.js
 │   └── testconnection.js
 │
 ├── logs/
 │   ├── combined.log
 │   └── error.log
+|
+├── validations/
+│   ├── authValidation.js
+│   ├── taskValidation.js
 │
 ├── .env
+├── .env.example
 ├── .gitignore
 ├── .sequelizerc
 ├── eslint.config.js
 ├── app.js
-└── package.json
+├── package.json
+└── package-lock.json
+
 ```
 
 ## Installation and Setup
