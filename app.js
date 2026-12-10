@@ -2,7 +2,7 @@ import express from 'express';
 import router from './routes/index.js';
 import {errorHandler} from './middleware/errorMiddleware.js';
 import swaggerUi from 'swagger-ui-express';
-import swaggerSpec from './config/swagger.js';
+import swaggerSpec from './swagger/swagger.js';
 
 const app = express();
 

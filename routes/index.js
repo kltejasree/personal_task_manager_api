@@ -1,6 +1,6 @@
 import {Router} from 'express';
-import registerRoute from './registerRoute.js';
-import {loginRoute} from './loginRoute.js';
+import registerRoute from './registerRoutes.js';
+import {loginRoute} from './loginRoutes.js';
 import {
   createTaskRoute,
   getTasksRoute,
@@ -8,7 +8,7 @@ import {
   updateTaskRoute,
   deleteTaskRoute,
 
-} from './taskRoute.js';
+} from './taskRoutes.js';
 const router = Router();
 
 // Authentication routes

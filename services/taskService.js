@@ -1,7 +1,7 @@
 import {Task} from '../models/index.js';
 import sequelize from '../config/database.js';
 import {Op} from 'sequelize';
-import AppError from '../utils/AppError.js';
+import AppError from '../utils/appError.js';
 import {
   createTaskSchema,
   updateTaskSchema,

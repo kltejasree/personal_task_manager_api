@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import {User} from '../models/index.js';
-import AppError from '../utils/AppError.js';
+import AppError from '../utils/appError.js';
 import config from '../config/index.js';
 import {
   registerSchema,
