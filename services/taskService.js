@@ -40,7 +40,8 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
     userId,
   };
 
-  const {priority, status, fromDate, toDate} = value;
+  const {priority, status, fromDate, toDate, page, limit} = value;
+  const offset = (page - 1) * limit;
 
   if (fromDate && toDate && fromDate > toDate) {
     throw new AppError('From date cannot be greater than to date', 400);
@@ -53,6 +54,7 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
   if (status) {
     whereCondition.status = status;
   }
+
 
   // Date filtering
   if (fromDate && toDate) {
@@ -90,9 +92,17 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
   const tasks = await Task.findAll({
     where: whereCondition,
     order: orderCondition,
+    limit: limit,
+    offset: offset,
   });
 
-  return tasks;
+  const totalTasks = await Task.count({
+    where: whereCondition,
+  });
+
+  const totalPages = Math.ceil(totalTasks / limit);
+
+  return {tasks, totalTasks, totalPages};
 };
 
 // Get Particular Task

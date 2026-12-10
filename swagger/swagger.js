@@ -273,6 +273,27 @@ const options = {
               },
               description: 'Sorting order',
             },
+            {
+              in: 'query',
+              name: 'page',
+              schema: {
+                type: 'integer',
+                minimum: 1,
+                default: 1,
+              },
+              description: 'page Number',
+            },
+            {
+              in: 'query',
+              name: 'limit',
+              schema: {
+                type: 'integer',
+                minimum: 1,
+                maximum: 100,
+                default: 10,
+              },
+              description: 'Number of tasks per page',
+            },
           ],
 
           responses: {

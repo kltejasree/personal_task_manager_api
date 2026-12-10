@@ -42,8 +42,11 @@ const Task = sequelize.define('Task', {
     },
     onDelete: 'CASCADE',
   },
+
 }, {
   tableName: 'tasks',
+  paranoid: true,
+  timestamps: true,
 });
 
 export default Task;

@@ -47,26 +47,42 @@ const getAllTasks = async (req, res, next) => {
       toDate,
       sortBy,
       order,
+      page,
+      limit,
     } = req.query;
 
     const tasks = await getAllTasksService(
         req.user.id,
-        {priority, status, fromDate, toDate},
+        {priority, status, fromDate, toDate, page, limit},
         sortBy,
         order,
     );
 
+
     logger.info(`Tasks fetched successfully for user ${req.user.id}`);
 
-    if (tasks.length === 0) {
+    if (tasks.tasks.length === 0) {
       return res.status(200).json({
         message: 'No tasks found',
+        task: [],
+        pagination: {
+          currentPage: page,
+          totalPages: tasks.totalPages,
+          totalTasks: tasks.totalTasks,
+          limit,
+        },
       });
     }
 
     return res.status(200).json({
       message: 'Tasks fetched successfully',
-      tasks,
+      tasks: tasks.tasks,
+      pagination: {
+        currentPage: page,
+        totalPages: tasks.totalPages,
+        totalTasks: tasks.totalTasks,
+        limit,
+      },
     });
   } catch (error) {
     next(error);

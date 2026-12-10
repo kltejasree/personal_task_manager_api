@@ -23,6 +23,8 @@ const taskQuerySchema = Joi.object({
   toDate: Joi.date(),
   sortBy: Joi.string().valid('dueDate', 'priority'),
   order: Joi.string().valid('ASC', 'DESC'),
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).default(10),
 });
 
 export {createTaskSchema, updateTaskSchema, taskQuerySchema};
