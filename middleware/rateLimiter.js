@@ -45,8 +45,6 @@ const rateLimiter = (req, res, next) => {
     }
   }
 
-  console.log(requestCounts);
-
   next();
 };
 
