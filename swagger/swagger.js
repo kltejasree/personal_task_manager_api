@@ -438,6 +438,187 @@ const options = {
           },
         },
       },
+
+      // ADD AND GET ALL COLLABORATORS
+      '/tasks/{taskId}/collaborators': {
+        post: {
+          summary: 'Add a collaborator to a task',
+          tags: ['Task Collaborators'],
+          security: [{bearerAuth: []}],
+
+          parameters: [
+            {
+              in: 'path',
+              name: 'taskId',
+              required: true,
+              schema: {
+                type: 'integer',
+              },
+              description: 'ID of the task',
+            },
+          ],
+
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['email', 'role'],
+                  properties: {
+                    email: {
+                      type: 'string',
+                      example: 'divya@example.com',
+                    },
+                    role: {
+                      type: 'string',
+                      enum: ['editor', 'viewer'],
+                      example: 'editor',
+                    },
+                  },
+                },
+              },
+            },
+          },
+
+          responses: {
+            201: {
+              description: 'Collaborator added successfully',
+            },
+            400: {
+              description: 'Invalid input',
+            },
+            401: {
+              description: 'Unauthorized',
+            },
+            403: {
+              description: 'Only task owner can add collaborators',
+            },
+            404: {
+              description: 'Task or user not found',
+            },
+            409: {
+              description: 'User is already a collaborator',
+            },
+          },
+        },
+
+        get: {
+          summary: 'Get all collaborators of a task',
+          tags: ['Task Collaborators'],
+          security: [{bearerAuth: []}],
+
+          parameters: [
+            {
+              in: 'path',
+              name: 'taskId',
+              required: true,
+              schema: {
+                type: 'integer',
+              },
+              description: 'ID of the task',
+            },
+          ],
+
+          responses: {
+            200: {
+              description: 'Collaborators fetched successfully',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      message: {
+                        type: 'string',
+                        example: 'collaborators fetched Successfully',
+                      },
+                      allCollaborators: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            id: {
+                              type: 'integer',
+                              example: 1,
+                            },
+                            taskId: {
+                              type: 'integer',
+                              example: 12,
+                            },
+                            userId: {
+                              type: 'integer',
+                              example: 15,
+                            },
+                            role: {
+                              type: 'string',
+                              enum: ['editor', 'viewer'],
+                              example: 'editor',
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            401: {
+              description: 'Unauthorized',
+            },
+            403: {
+              description: 'Only task owner can view collaborators',
+            },
+            404: {
+              description: 'Task or collaborators not found',
+            },
+          },
+        },
+      },
+
+      // REMOVE COLLABORATOR
+      '/tasks/{taskId}/collaborators/{collaboratorId}': {
+        delete: {
+          summary: 'Remove a collaborator from a task',
+          tags: ['Task Collaborators'],
+          security: [{bearerAuth: []}],
+
+          parameters: [
+            {
+              in: 'path',
+              name: 'taskId',
+              required: true,
+              schema: {
+                type: 'integer',
+              },
+              description: 'ID of the task',
+            },
+            {
+              in: 'path',
+              name: 'collaboratorId',
+              required: true,
+              schema: {
+                type: 'integer',
+              },
+              description: 'ID of the collaborator to remove',
+            },
+          ],
+
+          responses: {
+            200: {
+              description: 'Collaborator deleted successfully',
+            },
+            401: {
+              description: 'Unauthorized',
+            },
+            403: {
+              description: 'Only task owner can remove collaborators',
+            },
+            404: {
+              description: 'Task or collaborator not found',
+            },
+          },
+        },
+      },
     },
   },
 

@@ -1,4 +1,4 @@
-import {Task} from '../models/index.js';
+import {Task, TaskCollaborator} from '../models/index.js';
 import sequelize from '../config/database.js';
 import {Op} from 'sequelize';
 import AppError from '../utils/appError.js';
@@ -7,7 +7,7 @@ import {
   updateTaskSchema,
   taskQuerySchema,
 } from '../validations/taskValidation.js';
-
+import {checkTaskAccess} from './taskAccessService.js';
 // Create Task
 const createTaskService = async (taskData, userId) => {
   const {error, value} = createTaskSchema.validate(taskData);
@@ -35,9 +35,22 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
   if (error) {
     throw new AppError(error.details[0].message, 400);
   }
+  const collaboratorTasks = await TaskCollaborator.findAll({
+    where: {
+      userId: userId,
+    },
+    attributes: ['taskId', 'role'],
+  });
+
+  const getCollaboratorTaskIds = collaboratorTasks.map((
+    (collaborator) => collaborator.taskId),
+  );
 
   const whereCondition = {
-    userId,
+    [Op.or]: [
+      {userId},
+      {id: {[Op.in]: getCollaboratorTaskIds}},
+    ],
   };
 
   const {priority, status, fromDate, toDate, page, limit} = value;
@@ -89,65 +102,88 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
     orderCondition.push([sortBy, order]);
   }
 
+
   const tasks = await Task.findAll({
     where: whereCondition,
     order: orderCondition,
     limit: limit,
     offset: offset,
   });
-
   const totalTasks = await Task.count({
     where: whereCondition,
   });
 
   const totalPages = Math.ceil(totalTasks / limit);
 
-  return {tasks, totalTasks, totalPages};
+  const allTasksDetails = tasks.map((task) => {
+    const collaborator = collaboratorTasks.find((collaboratorTask) =>
+      Number(collaboratorTask.taskId) === Number(task.id),
+    );
+    if (task.userId === userId) {
+      return {
+        ...task.toJSON(),
+        role: 'owner',
+      };
+    }
+    return {
+      ...task.toJSON(),
+      role: collaborator.role,
+    };
+  });
+
+  return {allTasksDetails, totalTasks, totalPages};
 };
 
 // Get Particular Task
 const getParticularTaskService = async (taskId, userId) => {
+  const role = await checkTaskAccess(taskId, userId);
   const task = await Task.findOne({
     where: {
       id: taskId,
-      userId,
     },
   });
-
-  return task;
+  return {
+    ...task.toJSON(),
+    role,
+  };
 };
 
 // Update Task
 const updateTaskService = async (taskId, userId, taskData) => {
   const {error, value} = updateTaskSchema.validate(taskData);
-
   if (error) {
     throw new AppError(error.details[0].message, 400);
   }
+  const role = await checkTaskAccess(taskId, userId);
+  if (role !== 'owner' && role !== 'editor') {
+    throw new AppError(`you don't have access to update the task`, 403);
+  };
 
-  const updatedTask = await Task.update(value, {
+  await Task.update(value, {
     where: {
       id: taskId,
-      userId,
     },
   });
 
-  if (updatedTask[0] === 0) {
-    return null;
-  }
-
-  const updatedDetails = await Task.findOne({
+  const updatedTask = await Task.findOne({
     where: {
       id: taskId,
-      userId,
     },
   });
 
-  return updatedDetails;
+  return {
+    updatedTask,
+    role,
+  };
 };
 
 // Delete Task
 const deleteTaskService = async (taskId, userId) => {
+  const role = await checkTaskAccess(taskId, userId);
+  if (role !== 'owner') {
+    throw new AppError(`you don't have access to delete the task`, 403);
+  }
+
   const deletedTask = await Task.destroy({
     where: {
       id: taskId,

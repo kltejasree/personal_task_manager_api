@@ -27,6 +27,15 @@ export default [
     },
 
     rules: {
+      'no-unused-vars': [
+        'error',
+        {
+          vars: 'all',
+          args: 'none',
+          ignoreRestSiblings: true,
+          varsIgnorePattern: '^_',
+        },
+      ],
       'new-cap': ['error', {
         capIsNew: false,
         newIsCap: true,

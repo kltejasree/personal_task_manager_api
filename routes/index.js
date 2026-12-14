@@ -9,6 +9,10 @@ import {
   deleteTaskRoute,
 
 } from './taskRoutes.js';
+import {addCollaboratorRoute,
+  removeCollaboratorRoute,
+  getAllCollaboratorsRoute,
+} from './taskCollaboratorRoutes.js';
 const router = Router();
 
 // Authentication routes
@@ -23,5 +27,11 @@ router.use('/', getTasksRoute);
 router.use('/', getTaskByIdRoute);
 router.use('/', updateTaskRoute);
 router.use('/', deleteTaskRoute);
+
+// collaborator Routes
+
+router.use('/tasks', addCollaboratorRoute);
+router.use('/tasks', removeCollaboratorRoute);
+router.use('/tasks', getAllCollaboratorsRoute);
 
 export default router;
