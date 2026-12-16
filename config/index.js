@@ -12,6 +12,16 @@ const config = {
     database: process.env.DB_NAME,
     port: process.env.DB_PORT || 3306,
   },
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    redirectUri: process.env.GOOGLE_REDIRECT_URI,
+  },
+
+  goauth: {
+    algorithm: process.env.ALGORITHM,
+    encryptionSecret: process.env.GOOGLE_TOKEN_ENCRYPTION_KEY,
+  },
 
 };
 

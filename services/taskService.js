@@ -8,6 +8,8 @@ import {
   taskQuerySchema,
 } from '../validations/taskValidation.js';
 import {checkTaskAccess} from './taskAccessService.js';
+import {updateTaskInGoogleCalendar} from
+  './googleIntegration/googleCalenderService.js';
 // Create Task
 const createTaskService = async (taskData, userId) => {
   const {error, value} = createTaskSchema.validate(taskData);
@@ -170,6 +172,8 @@ const updateTaskService = async (taskId, userId, taskData) => {
       id: taskId,
     },
   });
+
+  await updateTaskInGoogleCalendar(taskId, userId, updatedTask);
 
   return {
     updatedTask,

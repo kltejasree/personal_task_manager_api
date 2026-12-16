@@ -619,6 +619,208 @@ const options = {
           },
         },
       },
+
+      // GOOGLE CALENDAR AUTHENTICATION
+      '/auth/google': {
+        get: {
+          summary: 'Generate Google Calendar authorization URL',
+          tags: ['Google Calendar'],
+          security: [{bearerAuth: []}],
+          responses: {
+            200: {
+              description: 'Google authorization URL generated successfully',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      message: {
+                        type: 'string',
+                        example: `Google authorization URL generated
+                        successfully`,
+                      },
+                      authUrl: {
+                        type: 'string',
+                        example: 'https://accounts.google.com/o/oauth2/v2/auth',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            401: {
+              description: 'Unauthorized',
+            },
+          },
+        },
+
+        // DISCONNECT GOOGLE CALENDAR
+        delete: {
+          summary: 'Disconnect Google Calendar',
+          description: `Revokes Google access and clears the 
+          stored OAuth tokens for the logged-in user.`,
+          tags: ['Google Calendar'],
+          security: [{bearerAuth: []}],
+
+          responses: {
+            200: {
+              description: 'Google Calendar disconnected successfully',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      message: {
+                        type: 'string',
+                        example: 'disconnected successfully',
+                      },
+                      result: {
+                        type: 'object',
+                        properties: {
+                          message: {
+                            type: 'string',
+                            example: `Google Calendar
+                            disconnected successfully`,
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            400: {
+              description: `Google Calendar is already 
+              disconnected or refresh token is missing`,
+            },
+            401: {
+              description: 'Unauthorized - Invalid or missing JWT token',
+            },
+            404: {
+              description: 'Google account not found',
+            },
+            502: {
+              description: 'Unable to revoke Google access',
+            },
+            500: {
+              description: 'Internal server error',
+            },
+          },
+        },
+      },
+
+      // GOOGLE OAUTH CALLBACK
+      '/auth/google/callback': {
+        get: {
+          summary: 'Handle Google OAuth callback',
+          tags: ['Google Calendar'],
+          parameters: [
+            {
+              in: 'query',
+              name: 'code',
+              schema: {
+                type: 'string',
+              },
+              description: 'Authorization code returned by Google',
+            },
+            {
+              in: 'query',
+              name: 'state',
+              schema: {
+                type: 'string',
+              },
+              description: 'OAuth state used to identify the requesting user',
+            },
+            {
+              in: 'query',
+              name: 'error',
+              schema: {
+                type: 'string',
+              },
+              description: 'Error returned by Google if authorization fails',
+            },
+          ],
+          responses: {
+            200: {
+              description: 'Google Calendar connected successfully',
+            },
+            400: {
+              description: `Invalid, expired, or missing OAuth
+              state or authorization code`,
+            },
+            500: {
+              description: 'Google authentication failed',
+            },
+          },
+        },
+      },
+
+      // ADD TASK TO GOOGLE CALENDAR
+      '/google-calendar/tasks/{taskId}': {
+        post: {
+          summary: 'Add a task to Google Calendar',
+          tags: ['Google Calendar'],
+          security: [{bearerAuth: []}],
+          parameters: [
+            {
+              in: 'path',
+              name: 'taskId',
+              required: true,
+              schema: {
+                type: 'integer',
+              },
+              description: 'ID of the task to add to Google Calendar',
+            },
+          ],
+          responses: {
+            201: {
+              description: 'Task added to Google Calendar successfully',
+            },
+            400: {
+              description: 'Google Calendar is not connected',
+            },
+            401: {
+              description: 'Unauthorized or invalid Google credentials',
+            },
+            404: {
+              description: 'Task not found',
+            },
+            409: {
+              description: 'Task is already added to Google Calendar',
+            },
+          },
+        },
+
+        // DELETE TASK FROM GOOGLE CALENDAR
+        delete: {
+          summary: 'Delete a task event from Google Calendar',
+          tags: ['Google Calendar'],
+          security: [{bearerAuth: []}],
+          parameters: [
+            {
+              in: 'path',
+              name: 'taskId',
+              required: true,
+              schema: {
+                type: 'integer',
+              },
+              description: `ID of the task whose Google Calendar
+               event should be deleted`,
+            },
+          ],
+          responses: {
+            200: {
+              description: 'Google Calendar event deleted successfully',
+            },
+            401: {
+              description: 'Unauthorized or invalid Google credentials',
+            },
+            404: {
+              description: 'Google Calendar event not found',
+            },
+          },
+        },
+      },
     },
   },
 

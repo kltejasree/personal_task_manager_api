@@ -13,12 +13,23 @@ import {addCollaboratorRoute,
   removeCollaboratorRoute,
   getAllCollaboratorsRoute,
 } from './taskCollaboratorRoutes.js';
-const router = Router();
 
+import {googleAuthRoute, googleCallbackRoute, testAuth,
+  disconnectGoogleCalendarRoute}
+  from './googleIntegration/googleAuthRoutes.js';
+import {addTaskToGoogleCalendarRoute,
+  deleteTaskFromGoogleCalendarRoute} from
+  './googleIntegration/googleCalendarRoute.js';
+
+const router = Router();
 // Authentication routes
 
 router.use('/auth', registerRoute);
 router.use('/auth', loginRoute);
+router.use('/auth', googleAuthRoute);
+router.use('/auth', googleCallbackRoute);
+router.use('/auth', testAuth);
+router.use('/auth', disconnectGoogleCalendarRoute);
 
 // Task routes
 
@@ -34,4 +45,7 @@ router.use('/tasks', addCollaboratorRoute);
 router.use('/tasks', removeCollaboratorRoute);
 router.use('/tasks', getAllCollaboratorsRoute);
 
+// google-calendar routes
+router.use('/google-calendar', addTaskToGoogleCalendarRoute);
+router.use('/google-calendar', deleteTaskFromGoogleCalendarRoute);
 export default router;
