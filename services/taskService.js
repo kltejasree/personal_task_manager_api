@@ -10,6 +10,9 @@ import {
 import {checkTaskAccess} from './taskAccessService.js';
 import {updateTaskInGoogleCalendar} from
   './googleIntegration/googleCalenderService.js';
+import {redisClient} from '../config/redis.js';
+import logger from '../utils/logger.js';
+
 // Create Task
 const createTaskService = async (taskData, userId) => {
   const {error, value} = createTaskSchema.validate(taskData);
@@ -34,8 +37,26 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
     order,
   });
 
+
   if (error) {
     throw new AppError(error.details[0].message, 400);
+  }
+
+  const cacheKey = `tasks:${userId}:${JSON.stringify({
+    priority: value.priority || null,
+    status: value.status || null,
+    fromDate: value.fromDate || null,
+    toDate: value.toDate || null,
+    sortBy: value.sortBy || null,
+    order: value.order || null,
+    page: value.page,
+    limit: value.limit,
+  })}`;
+
+  const cachedTasks = await redisClient.get(cacheKey);
+  if (cachedTasks) {
+    logger.info('Tasks fetched from cache');
+    return JSON.parse(cachedTasks);
   }
   const collaboratorTasks = await TaskCollaborator.findAll({
     where: {
@@ -133,7 +154,15 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
     };
   });
 
-  return {allTasksDetails, totalTasks, totalPages};
+  const result = {allTasksDetails, totalTasks, totalPages};
+  await redisClient.set(
+      cacheKey,
+      JSON.stringify(result),
+      {
+        EX: 60,
+      },
+  );
+  return result;
 };
 
 // Get Particular Task

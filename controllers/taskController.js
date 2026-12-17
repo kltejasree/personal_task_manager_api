@@ -61,7 +61,7 @@ const getAllTasks = async (req, res, next) => {
 
     logger.info(`Tasks fetched successfully for user ${req.user.id}`);
 
-    if (tasks.length === 0) {
+    if (tasks.allTasksDetails.length === 0) {
       return res.status(200).json({
         message: 'No tasks found',
         task: [],
@@ -76,7 +76,7 @@ const getAllTasks = async (req, res, next) => {
 
     return res.status(200).json({
       message: 'Tasks fetched successfully',
-      tasks: tasks,
+      tasks: tasks.allTasksDetails,
       pagination: {
         currentPage: page,
         totalPages: tasks.totalPages,
