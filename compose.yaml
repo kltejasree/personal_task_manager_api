@@ -1,0 +1,17 @@
+services:
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: task-manager-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: taskmanageradmin
+      MINIO_ROOT_PASSWORD: TaskManagerMinio123!
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+
+volumes:
+  minio_data:

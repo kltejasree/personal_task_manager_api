@@ -14,12 +14,21 @@ import {addCollaboratorRoute,
   getAllCollaboratorsRoute,
 } from './taskCollaboratorRoutes.js';
 
-import {googleAuthRoute, googleCallbackRoute, testAuth,
-  disconnectGoogleCalendarRoute}
-  from './googleIntegration/googleAuthRoutes.js';
+import {googleAuthRoute,
+  googleCallbackRoute,
+  testAuth,
+  disconnectGoogleCalendarRoute,
+} from './googleIntegration/googleAuthRoutes.js';
+
 import {addTaskToGoogleCalendarRoute,
   deleteTaskFromGoogleCalendarRoute} from
   './googleIntegration/googleCalendarRoute.js';
+
+import {uploadFileRoute,
+  getAllAttachmentsRoute,
+  downloadTaskFileRoute,
+  deleteFileAttachmentRoute,
+} from './taskAttachmentRoute.js';
 
 const router = Router();
 // Authentication routes
@@ -39,6 +48,7 @@ router.use('/', getTaskByIdRoute);
 router.use('/', updateTaskRoute);
 router.use('/', deleteTaskRoute);
 
+
 // collaborator Routes
 
 router.use('/tasks', addCollaboratorRoute);
@@ -48,4 +58,13 @@ router.use('/tasks', getAllCollaboratorsRoute);
 // google-calendar routes
 router.use('/google-calendar', addTaskToGoogleCalendarRoute);
 router.use('/google-calendar', deleteTaskFromGoogleCalendarRoute);
+
+// task attachments Routes
+router.use('/', uploadFileRoute);
+router.use('/', getAllAttachmentsRoute);
+router.use('/', downloadTaskFileRoute);
+router.use('/', deleteFileAttachmentRoute);
+
 export default router;
+
+

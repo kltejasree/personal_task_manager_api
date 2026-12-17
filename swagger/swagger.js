@@ -619,6 +619,260 @@ const options = {
           },
         },
       },
+      // TASK ATTACHMENTS
+      '/tasks/{taskId}/attachments': {
+        post: {
+          summary: 'Upload an attachment to a task',
+          tags: ['Task Attachments'],
+          security: [{bearerAuth: []}],
+
+          parameters: [
+            {
+              in: 'path',
+              name: 'taskId',
+              required: true,
+              schema: {
+                type: 'integer',
+              },
+              description: 'ID of the task',
+            },
+          ],
+
+          requestBody: {
+            required: true,
+            content: {
+              'multipart/form-data': {
+                schema: {
+                  type: 'object',
+                  required: ['file'],
+                  properties: {
+                    file: {
+                      type: 'string',
+                      format: 'binary',
+                      description: 'Attachment to upload (maximum 5 MB)',
+                    },
+                  },
+                },
+              },
+            },
+          },
+
+          responses: {
+            201: {
+              description: 'File uploaded successfully',
+            },
+            400: {
+              description: 'File is missing or invalid',
+            },
+            401: {
+              description: 'Unauthorized',
+            },
+            403: {
+              description: 'User does not have permission to upload',
+            },
+            404: {
+              description: 'Task not found',
+            },
+            413: {
+              description: 'File size exceeds the allowed limit',
+            },
+            415: {
+              description: 'Unsupported file type',
+            },
+            500: {
+              description: 'Internal server error',
+            },
+          },
+        },
+        // GET TASK ATTACHMENTS
+        get: {
+          summary: 'Get all attachments of a task',
+          tags: ['Task Attachments'],
+          security: [{bearerAuth: []}],
+          parameters: [
+            {
+              in: 'path',
+              name: 'taskId',
+              required: true,
+              schema: {
+                type: 'integer',
+              },
+              description: 'ID of the task',
+            },
+          ],
+          responses: {
+            200: {
+              description: 'Attachments retrieved successfully',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      message: {
+                        type: 'string',
+                        example: 'Attachments retrieved successfully',
+                      },
+                      data: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            id: {
+                              type: 'integer',
+                              example: 1,
+                            },
+                            taskId: {
+                              type: 'integer',
+                              example: 10,
+                            },
+                            uploadedBy: {
+                              type: 'integer',
+                              example: 5,
+                            },
+                            originalName: {
+                              type: 'string',
+                              example: 'document.pdf',
+                            },
+                            mimeType: {
+                              type: 'string',
+                              example: 'application/pdf',
+                            },
+                            fileSize: {
+                              type: 'integer',
+                              example: 204800,
+                            },
+                            createdAt: {
+                              type: 'string',
+                              format: 'date-time',
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            401: {
+              description: 'Unauthorized',
+            },
+            403: {
+              description: 'User does not have access to this task',
+            },
+            404: {
+              description: 'Task not found',
+            },
+            500: {
+              description: 'Internal server error',
+            },
+          },
+        },
+      },
+
+      // DOWNLOAD TASK ATTACHMENT
+      '/tasks/{taskId}/attachments/{attachmentId}/download': {
+        get: {
+          summary: 'Download an attachment from a task',
+          tags: ['Task Attachments'],
+          security: [{bearerAuth: []}],
+          parameters: [
+            {
+              in: 'path',
+              name: 'taskId',
+              required: true,
+              schema: {type: 'integer'},
+              description: 'ID of the task',
+            },
+            {
+              in: 'path',
+              name: 'attachmentId',
+              required: true,
+              schema: {type: 'integer'},
+              description: 'ID of the attachment to download',
+            },
+          ],
+          responses: {
+            200: {
+              description: 'File downloaded successfully',
+              content: {
+                'application/octet-stream': {
+                  schema: {
+                    type: 'string',
+                    format: 'binary',
+                  },
+                },
+              },
+            },
+            401: {description: 'Unauthorized'},
+            403: {description: 'User does not have access to this task'},
+            404: {description: 'Task or attachment not found'},
+            500: {description: 'Internal server error'},
+          },
+        },
+      },
+      '/tasks/{taskId}/attachments/{attachmentId}': {
+        delete: {
+          summary: 'Delete a task attachment',
+          tags: ['Task Attachments'],
+          security: [
+            {
+              bearerAuth: [],
+            },
+          ],
+          parameters: [
+            {
+              name: 'taskId',
+              in: 'path',
+              required: true,
+              description: 'ID of the task',
+              schema: {
+                type: 'integer',
+              },
+            },
+            {
+              name: 'attachmentId',
+              in: 'path',
+              required: true,
+              description: 'ID of the attachment to delete',
+              schema: {
+                type: 'integer',
+              },
+            },
+          ],
+          responses: {
+            200: {
+              description: 'Attachment deleted successfully',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      message: {
+                        type: 'string',
+                        example: 'Attachment deleted successfully',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            401: {
+              description: 'Authentication required',
+            },
+            403: {
+              description: `You do not have permission to delete 
+              this attachment`,
+            },
+            404: {
+              description: 'Task or attachment not found',
+            },
+            500: {
+              description: 'Internal server error',
+            },
+          },
+        },
+      },
+
 
       // GOOGLE CALENDAR AUTHENTICATION
       '/auth/google': {

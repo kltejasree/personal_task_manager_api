@@ -38,7 +38,7 @@ const TaskCollaborator = sequelize.define('TaskCollaborator', {
   },
 },
 {
-  tableName: 'taskCollaborators',
+  tableName: 'task_collaborators',
 },
 
 );

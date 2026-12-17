@@ -4,6 +4,7 @@ import TaskCollaborator from './taskCollaboratorModel.js';
 import {GoogleOAuthState} from './googleIntegration/googleOauthStateModel.js';
 import {GoogleAccount} from './googleIntegration/googleAccountModel.js';
 import {GoogleCalendarEvent} from './googleIntegration/googleCalenderEvent.js';
+import {TaskAttachment} from './taskAttachmentModel.js';
 
 User.hasMany(Task, {
   foreignKey: 'userId',
@@ -68,6 +69,26 @@ GoogleCalendarEvent.belongsTo(User, {
 GoogleCalendarEvent.belongsTo(Task, {
   foreignKey: 'taskId',
   onDelete: 'CASCADE',
+});
+
+Task.hasMany(TaskAttachment, {
+  foreignKey: 'taskId',
+  onDelete: 'CASCADE',
+});
+
+TaskAttachment.belongsTo(Task, {
+  foreignKey: 'taskId',
+  onDelete: 'CASCADE',
+});
+
+User.hasMany(TaskAttachment, {
+  foreignKey: 'uploadedBy',
+  as: 'uploadedAttachments',
+});
+
+TaskAttachment.belongsTo(User, {
+  foreignKey: 'uploadedBy',
+  as: 'uploader',
 });
 
 
