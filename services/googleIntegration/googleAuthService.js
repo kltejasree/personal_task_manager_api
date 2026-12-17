@@ -2,7 +2,7 @@ import {GoogleOAuthState} from '../../models/index.js';
 import AppError from '../../utils/appError.js';
 import {GoogleAccount} from '../../models/index.js';
 import {encryptToken, decryptToken} from '../../utils/tokenEncryption.js';
-import oauth2Client from '../../config/googleOAuth.js';
+import oauth2Client from '../../connections/googleOAuth.js';
 
 // Store OAuth state
 const googleAuth = async (userId, state, expiresAt) => {

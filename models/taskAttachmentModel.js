@@ -1,4 +1,4 @@
-import sequelize from '../config/database.js';
+import sequelize from '../connections/database.js';
 import {DataTypes} from 'sequelize';
 const TaskAttachment = sequelize.define('TaskAttachment', {
   id: {

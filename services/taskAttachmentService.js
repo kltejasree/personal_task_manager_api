@@ -8,7 +8,7 @@ import {
   GetObjectCommand,
 } from '@aws-sdk/client-s3';
 
-import {minioClient} from '../config/minio.js';
+import {minioClient} from '../connections/minio.js';
 import config from '../config/index.js';
 import {TaskAttachment} from '../models/taskAttachmentModel.js';
 

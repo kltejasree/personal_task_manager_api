@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
-import {generateGoogleAuthUrl} from '../../config/googleOAuth.js';
-import oauth2Client from '../../config/googleOAuth.js';
+import {generateGoogleAuthUrl} from '../../connections/googleOAuth.js';
+import oauth2Client from '../../connections/googleOAuth.js';
 import {googleAuth, validateAuthState, googleAuthService,
   disconnectGoogleCalendar} from
   '../../services/googleIntegration/googleAuthService.js';

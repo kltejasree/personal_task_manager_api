@@ -1,5 +1,5 @@
 import {google} from 'googleapis';
-import config from './index.js';
+import config from '../config/index.js';
 
 const oauth2Client = new google.auth.OAuth2(
     config.google.clientId,

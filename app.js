@@ -4,7 +4,7 @@ import {errorHandler} from './middleware/errorMiddleware.js';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './swagger/swagger.js';
 import logger from './utils/logger.js';
-import {redisClient} from './config/redis.js';
+import {redisClient} from './connections/redis.js';
 
 const app = express();
 

@@ -1,7 +1,7 @@
 import {google} from 'googleapis';
 import {googleAuthService} from './googleAuthService.js';
 import AppError from '../../utils/appError.js';
-import oauth2Client from '../../config/googleOAuth.js';
+import oauth2Client from '../../connections/googleOAuth.js';
 import {Task, GoogleCalendarEvent} from '../../models/index.js';
 const addTaskToGoogleCalendar = async (taskId, userId) => {
   const task = await Task.findOne({

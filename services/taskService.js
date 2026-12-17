@@ -1,5 +1,5 @@
 import {Task, TaskCollaborator} from '../models/index.js';
-import sequelize from '../config/database.js';
+import sequelize from '../connections/database.js';
 import {Op} from 'sequelize';
 import AppError from '../utils/appError.js';
 import {
@@ -10,7 +10,7 @@ import {
 import {checkTaskAccess} from './taskAccessService.js';
 import {updateTaskInGoogleCalendar} from
   './googleIntegration/googleCalenderService.js';
-import {redisClient} from '../config/redis.js';
+import {redisClient} from '../connections/redis.js';
 import logger from '../utils/logger.js';
 
 // Create Task
