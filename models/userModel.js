@@ -32,6 +32,23 @@ const User = sequelize.define('User', {
   updatedAt: {
     type: DataTypes.DATE,
   },
+
+  isEmailVerified: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
+
+  emailVerificationOtpHash: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+
+  emailVerificationOtpExpiresAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
+
 }, {
   tableName: 'users',
 });

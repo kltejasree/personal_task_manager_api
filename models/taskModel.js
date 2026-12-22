@@ -43,6 +43,17 @@ const Task = sequelize.define('Task', {
     onDelete: 'CASCADE',
   },
 
+  reminderMinutes: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+
+  reminderSent: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
+
 }, {
   tableName: 'tasks',
   paranoid: true,

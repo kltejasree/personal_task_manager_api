@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import registerRoute from './registerRoutes.js';
+import {registerRoute, validateOtpRoute} from './registerRoutes.js';
 import {loginRoute} from './loginRoutes.js';
 import {
   createTaskRoute,
@@ -34,6 +34,7 @@ const router = Router();
 // Authentication routes
 
 router.use('/auth', registerRoute);
+router.use('/auth', validateOtpRoute);
 router.use('/auth', loginRoute);
 router.use('/auth', googleAuthRoute);
 router.use('/auth', googleCallbackRoute);

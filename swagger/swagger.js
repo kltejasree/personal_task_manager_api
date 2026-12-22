@@ -108,6 +108,49 @@ const options = {
           },
         },
       },
+      '/auth/verify-email': {
+        post: {
+          summary: 'Verify user email using OTP',
+          tags: ['Authentication'],
+
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['email', 'otp'],
+                  properties: {
+                    email: {
+                      type: 'string',
+                      example: 'john@gmail.com',
+                    },
+                    otp: {
+                      type: 'string',
+                      example: '123456',
+                    },
+                  },
+                },
+              },
+            },
+          },
+
+          responses: {
+            200: {
+              description: 'Email verified successfully',
+            },
+            400: {
+              description: 'Invalid OTP or OTP expired',
+            },
+            404: {
+              description: 'User not found',
+            },
+            500: {
+              description: 'Internal server error',
+            },
+          },
+        },
+      },
 
       // LOGIN
       '/auth/login': {
@@ -193,6 +236,16 @@ const options = {
                       type: 'string',
                       enum: ['pending', 'completed'],
                       example: 'pending',
+                    },
+                    reminderMinutes: {
+                      type: 'integer',
+                      example: 10,
+                    },
+
+                    reminderSent: {
+                      type: 'boolean',
+                      example: false,
+                      default: false,
                     },
                   },
                 },
@@ -385,6 +438,16 @@ const options = {
                     status: {
                       type: 'string',
                       enum: ['pending', 'completed'],
+                    },
+                    reminderMinutes: {
+                      type: 'integer',
+                      example: 10,
+                    },
+
+                    reminderSent: {
+                      type: 'boolean',
+                      example: false,
+                      default: false,
                     },
                   },
                 },

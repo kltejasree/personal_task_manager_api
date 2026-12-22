@@ -6,6 +6,8 @@ const createTaskSchema = Joi.object({
   priority: Joi.string().valid('low', 'medium', 'high').required(),
   dueDate: Joi.date().required(),
   status: Joi.string().valid('pending', 'completed').required(),
+  reminderMinutes: Joi.number().integer().min(10).default(10),
+  reminderSent: Joi.boolean().default(false),
 });
 
 const updateTaskSchema = Joi.object({
@@ -14,6 +16,8 @@ const updateTaskSchema = Joi.object({
   priority: Joi.string().valid('low', 'medium', 'high'),
   dueDate: Joi.date(),
   status: Joi.string().valid('pending', 'completed'),
+  reminderMinutes: Joi.number().integer().min(10).default(10),
+  reminderSent: Joi.boolean().default(false),
 }).min(1);
 
 const taskQuerySchema = Joi.object({

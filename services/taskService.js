@@ -12,6 +12,8 @@ import {updateTaskInGoogleCalendar} from
   './googleIntegration/googleCalenderService.js';
 import {redisClient} from '../connections/redis.js';
 import logger from '../utils/logger.js';
+import {scheduleTaskReminder, cancelTaskReminder}
+  from '../queues/taskReminderJob.js';
 
 // Create Task
 const createTaskService = async (taskData, userId) => {
@@ -25,6 +27,7 @@ const createTaskService = async (taskData, userId) => {
     ...value,
     userId,
   });
+  await scheduleTaskReminder(newTask);
 
   return newTask;
 };
@@ -203,6 +206,7 @@ const updateTaskService = async (taskId, userId, taskData) => {
   });
 
   await updateTaskInGoogleCalendar(taskId, userId, updatedTask);
+  await scheduleTaskReminder(updatedTask);
 
   return {
     updatedTask,
@@ -213,6 +217,7 @@ const updateTaskService = async (taskId, userId, taskData) => {
 // Delete Task
 const deleteTaskService = async (taskId, userId) => {
   const role = await checkTaskAccess(taskId, userId);
+
   if (role !== 'owner') {
     throw new AppError(`you don't have access to delete the task`, 403);
   }
@@ -223,6 +228,10 @@ const deleteTaskService = async (taskId, userId) => {
       userId,
     },
   });
+
+  if (deletedTask) {
+    await cancelTaskReminder(taskId);
+  }
 
   return deletedTask;
 };

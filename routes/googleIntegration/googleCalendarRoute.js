@@ -7,6 +7,7 @@ const router = express.Router();
 const addTaskToGoogleCalendarRoute = router.post(
     '/tasks/:taskId',
     authMiddleware, addTaskToGoogleCalendarController);
+
 const deleteTaskFromGoogleCalendarRoute = router.delete(
     '/tasks/:taskId',
     authMiddleware,

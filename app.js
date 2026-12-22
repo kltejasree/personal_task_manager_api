@@ -5,6 +5,8 @@ import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './swagger/swagger.js';
 import logger from './utils/logger.js';
 import {redisClient} from './connections/redis.js';
+import './workers/taskWorker.js';
+import scheduleDailyDigest from './queues/dailyDigestJob.js';
 
 const app = express();
 
@@ -23,4 +25,8 @@ await redisClient.connect();
 logger.info('Redis connceted successfully');
 app.listen(3000, () => {
   logger.info('Server is running on port 3000');
+});
+
+scheduleDailyDigest().catch((error) => {
+  logger.error('Failed to schedule daily task digest:', error);
 });
