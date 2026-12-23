@@ -1,17 +1,15 @@
-import {addTaskToGoogleCalendar, deleteTaskFromGoogleCalendar}
-  from '../../services/googleIntegration/googleCalenderService.js';
+import {
+  enqueueCalendarCreate,
+  enqueueCalendarDelete,
+} from '../../queues/googleCalendarJobs.js';
 
 const addTaskToGoogleCalendarController = async (req, res, next) => {
   try {
     const {taskId} = req.params;
     const userId = req.user.id;
-    const calendarEventDetails = await addTaskToGoogleCalendar(taskId, userId);
-    return res.status(201).json({
-      message: 'Event created Successfully',
-      details: {
-        title: calendarEventDetails.title,
-        description: calendarEventDetails.description,
-      },
+    await enqueueCalendarCreate(taskId, userId);
+    return res.status(202).json({
+      message: 'Google Calendar event creation has been queued',
     });
   } catch (error) {
     next(error);
@@ -22,9 +20,9 @@ const deleteTaskFromGoogleCalendarController = async (req, res, next) => {
   try {
     const {taskId} = req.params;
     const userId = req.user.id;
-    await deleteTaskFromGoogleCalendar(taskId, userId);
-    return res.status(200).json({
-      message: 'Event Deleted Successfully',
+    await enqueueCalendarDelete(taskId, userId);
+    return res.status(202).json({
+      message: 'Google Calendar event deletion has been queued',
     });
   } catch (error) {
     next(error);

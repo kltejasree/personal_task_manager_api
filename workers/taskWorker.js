@@ -5,6 +5,11 @@ import AppError from '../utils/appError.js';
 import {sendTaskReminderEmail} from '../services/emailService.js';
 import generateDailyDigest from '../services/digestService.js';
 import logger from '../utils/logger.js';
+import {
+  addTaskToGoogleCalendar,
+  updateTaskInGoogleCalendar,
+  deleteTaskFromGoogleCalendar,
+} from '../services/googleIntegration/googleCalenderService.js';
 
 const taskWorker = new Worker(
     'taskQueue',
@@ -60,6 +65,51 @@ const taskWorker = new Worker(
           });
           throw error;
         }
+      } else if (job.name === 'addTaskToGoogleCalendar') {
+        const {taskId, userId} = job.data;
+
+        logger.info('Google Calendar create job received', {taskId, userId});
+
+        await addTaskToGoogleCalendar(taskId, userId);
+
+        logger.info('Google Calendar event created successfully', {
+          taskId,
+          userId,
+        });
+      } else if (job.name === 'updateTaskInGoogleCalendar') {
+        const {taskId, userId} = job.data;
+
+        logger.info('Google Calendar update job received', {taskId, userId});
+
+        const task = await Task.findOne({
+          where: {
+            id: taskId,
+            userId,
+          },
+        });
+
+        if (!task) {
+          logger.info('Task not found. Skipping calendar update', {taskId});
+          return;
+        }
+
+        await updateTaskInGoogleCalendar(taskId, userId, task);
+
+        logger.info('Google Calendar event updated successfully', {
+          taskId,
+          userId,
+        });
+      } else if (job.name === 'deleteTaskFromGoogleCalendar') {
+        const {taskId, userId} = job.data;
+
+        logger.info('Google Calendar delete job received', {taskId, userId});
+
+        await deleteTaskFromGoogleCalendar(taskId, userId);
+
+        logger.info('Google Calendar event deleted successfully', {
+          taskId,
+          userId,
+        });
       }
     },
     {

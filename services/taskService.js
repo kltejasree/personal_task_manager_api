@@ -8,16 +8,16 @@ import {
   taskQuerySchema,
 } from '../validations/taskValidation.js';
 import {checkTaskAccess} from './taskAccessService.js';
-import {updateTaskInGoogleCalendar} from
-  './googleIntegration/googleCalenderService.js';
 import {redisClient} from '../connections/redis.js';
 import logger from '../utils/logger.js';
 import {scheduleTaskReminder, cancelTaskReminder}
   from '../queues/taskReminderJob.js';
+import {enqueueCalendarUpdate} from '../queues/googleCalendarJobs.js';
 
 // Create Task
 const createTaskService = async (taskData, userId) => {
   const {error, value} = createTaskSchema.validate(taskData);
+
 
   if (error) {
     throw new AppError(error.details[0].message, 400);
@@ -205,7 +205,7 @@ const updateTaskService = async (taskId, userId, taskData) => {
     },
   });
 
-  await updateTaskInGoogleCalendar(taskId, userId, updatedTask);
+  await enqueueCalendarUpdate(taskId, userId);
   await scheduleTaskReminder(updatedTask);
 
   return {

@@ -5,7 +5,7 @@ const scheduleDailyDigest = async () => {
   await taskQueue.upsertJobScheduler(
       'daily-task-digest',
       {
-        pattern: '54 16 * * *',
+        pattern: '0 12 * * *',
         tz: 'Asia/Kolkata',
       },
       {
