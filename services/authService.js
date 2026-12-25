@@ -10,12 +10,8 @@ import {
 } from '../validations/authValidations.js';
 import {sendVerificationOtpEmail} from './emailService.js';
 
-const registerUser = async (username, email, password) => {
-  const {error, value} = registerSchema.validate({
-    username,
-    email,
-    password,
-  });
+const registerUser = async (userData) => {
+  const {error, value} = registerSchema.validate(userData);
 
   if (error) {
     throw new AppError(error.details[0].message, 400);
