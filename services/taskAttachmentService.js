@@ -11,6 +11,9 @@ import {
 import {minioClient} from '../connections/minio.js';
 import config from '../config/index.js';
 import {TaskAttachment} from '../models/taskAttachmentModel.js';
+import createAuditLog from './auditLogService.js';
+import sequelize from '../connections/database.js';
+import logger from '../utils/logger.js';
 
 const uploadFile = async (taskId, userId, uploadedFile) => {
   const role = await checkTaskAccess(taskId, userId);
@@ -36,24 +39,44 @@ const uploadFile = async (taskId, userId, uploadedFile) => {
   );
 
   try {
-    const attachment = await TaskAttachment.create({
-      taskId,
-      uploadedBy: userId,
-      originalName: uploadedFile.originalname,
-      storageKey,
-      mimeType: uploadedFile.mimetype,
-      fileSize: uploadedFile.size,
+    const addAttachment = await sequelize.transaction(async (transaction) => {
+      const attachment = await TaskAttachment.create({
+        taskId,
+        uploadedBy: userId,
+        originalName: uploadedFile.originalname,
+        storageKey,
+        mimeType: uploadedFile.mimetype,
+        fileSize: uploadedFile.size,
+      },
+      {transaction},
+      );
+
+      await createAuditLog(
+          userId,
+          taskId,
+          'Attachment Uploaded',
+          {
+            attachmentId: attachment.id,
+            originalName: attachment.originalName,
+            mimeType: attachment.mimeType,
+            fileSize: attachment.fileSize,
+          },
+          transaction,
+      );
+      return attachment;
     });
-
-    return attachment;
+    return addAttachment;
   } catch (error) {
-    await minioClient.send(
-        new DeleteObjectCommand({
-          Bucket: config.minio.bucket,
-          Key: storageKey,
-        }),
-    );
-
+    try {
+      await minioClient.send(
+          new DeleteObjectCommand({
+            Bucket: config.minio.bucket,
+            Key: storageKey,
+          }),
+      );
+    } catch (cleanupError) {
+      logger.error('Failed to clean up uploaded MinIO object:', cleanupError);
+    }
     throw error;
   }
 };
@@ -130,9 +153,38 @@ const deleteFileAttachment = async (taskId, userId, attachmentId) => {
         Bucket: config.minio.bucket,
         Key: attachment.storageKey,
       }),
-  ),
-  await attachment.destroy();
-  return attachment;
+  );
+  const deletedAttachment = await sequelize.transaction(async (transaction) => {
+    const lockedAttachment = await TaskAttachment.findOne({
+      where: {
+        taskId,
+        id: attachmentId,
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!lockedAttachment) {
+      throw new AppError('Attachment not found', 404);
+    }
+
+    await createAuditLog(
+        userId,
+        taskId,
+        'Attachment deleted',
+        {
+          attachmentId: lockedAttachment.id,
+          originalName: lockedAttachment.originalName,
+          mimeType: lockedAttachment.mimeType,
+          fileSize: lockedAttachment.fileSize,
+        },
+        transaction,
+    );
+
+    await lockedAttachment.destroy({transaction});
+    return lockedAttachment;
+  });
+  return deletedAttachment;
 };
 export {uploadFile, getAllFileAttachments,
   downloadTaskFile, deleteFileAttachment};

@@ -28,7 +28,10 @@ import {uploadFileRoute,
   getAllAttachmentsRoute,
   downloadTaskFileRoute,
   deleteFileAttachmentRoute,
-} from './taskAttachmentRoute.js';
+} from './taskAttachmentRoutes.js';
+
+import {getAllAuditLogsRoute, getTaskAuditLogsRoute}
+  from './auditRoutes.js';
 
 const router = Router();
 // Authentication routes
@@ -65,6 +68,11 @@ router.use('/', uploadFileRoute);
 router.use('/', getAllAttachmentsRoute);
 router.use('/', downloadTaskFileRoute);
 router.use('/', deleteFileAttachmentRoute);
+
+// Audit logs Routes
+
+router.use('/', getAllAuditLogsRoute);
+router.use('/tasks', getTaskAuditLogsRoute);
 
 export default router;
 

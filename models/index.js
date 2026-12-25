@@ -5,6 +5,7 @@ import {GoogleOAuthState} from './googleIntegration/googleOauthStateModel.js';
 import {GoogleAccount} from './googleIntegration/googleAccountModel.js';
 import {GoogleCalendarEvent} from './googleIntegration/googleCalenderEvent.js';
 import {TaskAttachment} from './taskAttachmentModel.js';
+import AuditLog from './auditLog.js';
 
 User.hasMany(Task, {
   foreignKey: 'userId',
@@ -91,6 +92,22 @@ TaskAttachment.belongsTo(User, {
   as: 'uploader',
 });
 
+Task.hasMany(AuditLog, {
+  foreignKey: 'taskId',
+});
+
+AuditLog.belongsTo(Task, {
+  foreignKey: 'taskId',
+});
+
+User.hasMany(AuditLog, {
+  foreignKey: 'userId',
+});
+
+AuditLog.belongsTo(User, {
+  foreignKey: 'userId',
+});
+
 
 export {User, Task, TaskCollaborator, GoogleOAuthState,
-  GoogleAccount, GoogleCalendarEvent};
+  GoogleAccount, GoogleCalendarEvent, AuditLog};

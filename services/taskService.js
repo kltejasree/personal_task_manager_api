@@ -13,6 +13,7 @@ import logger from '../utils/logger.js';
 import {scheduleTaskReminder, cancelTaskReminder}
   from '../queues/taskReminderJob.js';
 import {enqueueCalendarUpdate} from '../queues/googleCalendarJobs.js';
+import createAuditLog from './auditLogService.js';
 
 // Create Task
 const createTaskService = async (taskData, userId) => {
@@ -23,12 +24,28 @@ const createTaskService = async (taskData, userId) => {
     throw new AppError(error.details[0].message, 400);
   }
 
-  const newTask = await Task.create({
-    ...value,
-    userId,
+  const newTask = await sequelize.transaction(async (transaction) => {
+    const task = await Task.create(
+        {
+          ...value,
+          userId,
+        },
+        {transaction},
+    );
+
+    await createAuditLog(
+        userId,
+        task.id,
+        'Task created',
+        {
+          title: task.title,
+          priority: task.priority,
+        },
+        transaction,
+    );
+    return task;
   });
   await scheduleTaskReminder(newTask);
-
   return newTask;
 };
 
@@ -185,24 +202,84 @@ const getParticularTaskService = async (taskId, userId) => {
 // Update Task
 const updateTaskService = async (taskId, userId, taskData) => {
   const {error, value} = updateTaskSchema.validate(taskData);
+
   if (error) {
     throw new AppError(error.details[0].message, 400);
   }
+
   const role = await checkTaskAccess(taskId, userId);
+
   if (role !== 'owner' && role !== 'editor') {
     throw new AppError(`you don't have access to update the task`, 403);
-  };
+  }
 
-  await Task.update(value, {
-    where: {
-      id: taskId,
-    },
-  });
+  const updatedTask = await sequelize.transaction(async (transaction) => {
+    const oldTaskDetails = await Task.findOne({
+      where: {
+        userId,
+        id: taskId,
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
 
-  const updatedTask = await Task.findOne({
-    where: {
-      id: taskId,
-    },
+    if (!oldTaskDetails) {
+      throw new AppError('Task not found', 404);
+    }
+
+    const oldValues = {
+      title: oldTaskDetails.title,
+      description: oldTaskDetails.description,
+      priority: oldTaskDetails.priority,
+      status: oldTaskDetails.status,
+      dueDate: oldTaskDetails.dueDate,
+    };
+
+    await oldTaskDetails.update(value, {transaction});
+
+    const changes = {};
+
+    for (const field of Object.keys(oldValues)) {
+      if (
+        String(oldValues[field] ?? '') !==
+        String(oldTaskDetails[field] ?? '')
+      ) {
+        changes[field] = {
+          oldValue: oldValues[field],
+          newValue: oldTaskDetails[field],
+        };
+      }
+    }
+
+    if (Object.keys(changes).length > 0) {
+      await createAuditLog(
+          userId,
+          taskId,
+          'Task_updated',
+          {changes},
+          transaction,
+      );
+    }
+    if (changes['priority']) {
+      await createAuditLog(
+          userId,
+          taskId,
+          'priority changed',
+          changes.priority,
+          transaction,
+      );
+    }
+    if (changes['status'] && changes.status.newValue === 'completed') {
+      await createAuditLog(
+          userId,
+          taskId,
+          'Task Completed',
+          changes.status,
+          transaction,
+      );
+    }
+
+    return oldTaskDetails;
   });
 
   await enqueueCalendarUpdate(taskId, userId);
@@ -221,17 +298,36 @@ const deleteTaskService = async (taskId, userId) => {
   if (role !== 'owner') {
     throw new AppError(`you don't have access to delete the task`, 403);
   }
+  const deletedTask = await sequelize.transaction(async (transaction) => {
+    const task = await Task.findOne({
+      where: {
+        id: taskId,
+        userId,
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
 
-  const deletedTask = await Task.destroy({
-    where: {
-      id: taskId,
-      userId,
-    },
+    if (!task) {
+      throw new AppError('Task not found', 404);
+    }
+
+    await createAuditLog(
+        userId,
+        taskId,
+        'Task Deleted',
+        {
+          title: task.title,
+          priority: task.priority,
+          status: task.status,
+        },
+        transaction,
+    );
+    await task.destroy({transaction});
+    return task;
   });
 
-  if (deletedTask) {
-    await cancelTaskReminder(taskId);
-  }
+  await cancelTaskReminder(taskId);
 
   return deletedTask;
 };

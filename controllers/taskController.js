@@ -122,7 +122,6 @@ const getParticularTask = async (req, res, next) => {
 const updateTask = async (req, res, next) => {
   try {
     const taskId = req.params.id;
-
     const updatedDetails = await updateTaskService(
         taskId,
         req.user.id,

@@ -1138,6 +1138,60 @@ const options = {
           },
         },
       },
+      '/audit-logs': {
+        get: {
+          summary: 'Get all audit logs (Admin only)',
+          tags: ['Audit Logs'],
+          security: [{bearerAuth: []}],
+          responses: {
+            200: {
+              description: 'Audit logs fetched successfully',
+            },
+            401: {
+              description: 'Unauthorized or invalid token',
+            },
+            403: {
+              description: 'Admin access required',
+            },
+            404: {
+              description: 'No audit logs found',
+            },
+          },
+        },
+      },
+
+      '/tasks/{taskId}/audit-logs': {
+        get: {
+          summary: 'Get audit logs for a particular task',
+          tags: ['Audit Logs'],
+          security: [{bearerAuth: []}],
+          parameters: [
+            {
+              in: 'path',
+              name: 'taskId',
+              required: true,
+              schema: {
+                type: 'integer',
+              },
+              description: 'ID of the task',
+            },
+          ],
+          responses: {
+            200: {
+              description: 'Task audit logs fetched successfully',
+            },
+            401: {
+              description: 'Unauthorized or invalid token',
+            },
+            403: {
+              description: 'User does not have access to this task',
+            },
+            404: {
+              description: 'No audit logs found',
+            },
+          },
+        },
+      },
     },
   },
 

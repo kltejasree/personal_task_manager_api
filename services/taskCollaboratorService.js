@@ -1,7 +1,9 @@
+import sequelize from '../connections/database.js';
 import {User, Task, TaskCollaborator} from '../models/index.js';
 import AppError from '../utils/appError.js';
 import {addCollaboratorSchema} from
   '../validations/taskCollaboratorValidation.js';
+import createAuditLog from './auditLogService.js';
 
 // add collaborator
 const addCollaborator = async (taskId, requesterId, email, role) => {
@@ -51,11 +53,28 @@ const addCollaborator = async (taskId, requesterId, email, role) => {
   }
 
   // Add the invited user to the task with the assigned role
-  const newCollaborator = await TaskCollaborator.create({
-    taskId,
-    userId: invitedUser.id,
-    role: value.role,
+  const newCollaborator = await sequelize.transaction(async (transaction) => {
+    const collaborator = await TaskCollaborator.create({
+      taskId,
+      userId: invitedUser.id,
+      role: value.role,
+    },
+    {transaction},
+    );
+
+    await createAuditLog(
+        requesterId,
+        taskId,
+        'Collaborator Added',
+        {
+          collaboratorUserId: collaborator.userId,
+          role: collaborator.role,
+        },
+        transaction,
+    );
+    return collaborator;
   });
+
 
   return newCollaborator;
 };
@@ -97,18 +116,34 @@ const removeCollaborator = async (taskId, requesterId, collaboratorId) => {
     throw new AppError('only the task owner can remove collaborator', 403);
   }
 
-  const collaborator = await TaskCollaborator.findOne({
-    where: {
-      taskId: taskId,
-      id: collaboratorId,
+  const deleteCollaborator = await
+  sequelize.transaction(async (transaction) => {
+    const collaborator = await TaskCollaborator.findOne({
+      where: {
+        taskId: taskId,
+        id: collaboratorId,
 
-    },
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!collaborator) {
+      throw new AppError('Collaborator not found for this task', 404);
+    }
+    await createAuditLog(
+        requesterId,
+        taskId,
+        'collaborator removed',
+        {
+          collaboratorUserId: collaborator.userId,
+          role: collaborator.role,
+        },
+        transaction,
+    );
+    await collaborator.destroy({transaction});
+    return collaborator;
   });
-  if (!collaborator) {
-    throw new AppError('Collaborator not found for this task', 404);
-  }
-
-  await collaborator.destroy();
+  return deleteCollaborator;
 };
 
 export {addCollaborator, removeCollaborator, getAllCollaborators};
