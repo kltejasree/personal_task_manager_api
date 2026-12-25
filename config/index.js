@@ -6,11 +6,11 @@ const config = {
     expiresIn: process.env.JWT_EXPIRES_IN,
   },
   database: {
-    host: process.env.DB_HOST,
+    host: process.env.DB_HOST || 'localhost',
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    port: process.env.DB_PORT || 3306,
+    port: Number(process.env.DB_PORT || 3306),
   },
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID,
@@ -19,8 +19,8 @@ const config = {
   },
 
   minio: {
-    endpoint: process.env.MINIO_ENDPOINT,
-    port: Number(process.env.MINIO_PORT),
+    endpoint: process.env.MINIO_ENDPOINT || 'localhost',
+    port: Number(process.env.MINIO_PORT || 9000),
     accessKey: process.env.MINIO_ACCESS_KEY,
     secretKey: process.env.MINIO_SECRET_KEY,
     bucket: process.env.MINIO_BUCKET,
@@ -37,6 +37,10 @@ const config = {
     port: process.env.SMTP_PORT,
     user: process.env.SMTP_USER,
     password: process.env.SMTP_PASSWORD,
+  },
+
+  redis: {
+    redisURL: process.env.REDIS_URL || 'redis://localhost:6379',
   },
 
 };

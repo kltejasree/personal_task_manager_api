@@ -52,6 +52,8 @@ export default [
       'coverage/',
       'logs/',
       'dist/',
+      '.dockerignore',
+      'Dockerfile',
     ],
   },
 ];

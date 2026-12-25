@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon --env-file='.env' --watch app.js",
+    "worker": "node workers/taskWorker.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },

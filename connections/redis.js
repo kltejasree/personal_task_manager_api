@@ -1,7 +1,8 @@
 import {createClient} from 'redis';
+import config from '../config/index.js';
 
 const redisClient = createClient({
-  url: 'redis://localhost:6379',
+  url: config.redis.redisURL,
 });
 
 redisClient.on('error', (error) => {
