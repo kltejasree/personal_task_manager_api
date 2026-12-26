@@ -10,15 +10,20 @@ import {
 import {checkTaskAccess} from './taskAccessService.js';
 import {redisClient} from '../connections/redis.js';
 import logger from '../utils/logger.js';
-import {scheduleTaskReminder, cancelTaskReminder}
-  from '../queues/taskReminderJob.js';
-import {enqueueCalendarUpdate} from '../queues/googleCalendarJobs.js';
+import {
+  scheduleTaskReminder,
+  cancelTaskReminder,
+} from '../queues/taskReminderJob.js';
+import {
+  enqueueCalendarCreate,
+  enqueueCalendarUpdate,
+  enqueueCalendarDelete,
+} from '../queues/googleCalendarJobs.js';
 import createAuditLog from './auditLogService.js';
 
 // Create Task
 const createTaskService = async (taskData, userId) => {
   const {error, value} = createTaskSchema.validate(taskData);
-
 
   if (error) {
     throw new AppError(error.details[0].message, 400);
@@ -43,20 +48,28 @@ const createTaskService = async (taskData, userId) => {
         },
         transaction,
     );
+
     return task;
   });
+
   await scheduleTaskReminder(newTask);
+  await enqueueCalendarCreate(newTask.id, userId);
+
   return newTask;
 };
 
 // Get All Tasks
-const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
+const getAllTasksService = async (
+    userId,
+    filters = {},
+    sortBy,
+    order,
+) => {
   const {error, value} = taskQuerySchema.validate({
     ...filters,
     sortBy,
     order,
   });
-
 
   if (error) {
     throw new AppError(error.details[0].message, 400);
@@ -74,33 +87,46 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
   })}`;
 
   const cachedTasks = await redisClient.get(cacheKey);
+
   if (cachedTasks) {
     logger.info('Tasks fetched from cache');
     return JSON.parse(cachedTasks);
   }
+
   const collaboratorTasks = await TaskCollaborator.findAll({
     where: {
-      userId: userId,
+      userId,
     },
     attributes: ['taskId', 'role'],
   });
 
-  const getCollaboratorTaskIds = collaboratorTasks.map((
-    (collaborator) => collaborator.taskId),
+  const collaboratorTaskIds = collaboratorTasks.map(
+      (collaborator) => collaborator.taskId,
   );
 
   const whereCondition = {
     [Op.or]: [
       {userId},
-      {id: {[Op.in]: getCollaboratorTaskIds}},
+      {id: {[Op.in]: collaboratorTaskIds}},
     ],
   };
 
-  const {priority, status, fromDate, toDate, page, limit} = value;
+  const {
+    priority,
+    status,
+    fromDate,
+    toDate,
+    page,
+    limit,
+  } = value;
+
   const offset = (page - 1) * limit;
 
   if (fromDate && toDate && fromDate > toDate) {
-    throw new AppError('From date cannot be greater than to date', 400);
+    throw new AppError(
+        'From date cannot be greater than to date',
+        400,
+    );
   }
 
   if (priority) {
@@ -110,7 +136,6 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
   if (status) {
     whereCondition.status = status;
   }
-
 
   // Date filtering
   if (fromDate && toDate) {
@@ -145,13 +170,13 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
     orderCondition.push([sortBy, order]);
   }
 
-
   const tasks = await Task.findAll({
     where: whereCondition,
     order: orderCondition,
-    limit: limit,
-    offset: offset,
+    limit,
+    offset,
   });
+
   const totalTasks = await Task.count({
     where: whereCondition,
   });
@@ -159,40 +184,57 @@ const getAllTasksService = async (userId, filters = {}, sortBy, order) => {
   const totalPages = Math.ceil(totalTasks / limit);
 
   const allTasksDetails = tasks.map((task) => {
-    const collaborator = collaboratorTasks.find((collaboratorTask) =>
-      Number(collaboratorTask.taskId) === Number(task.id),
+    const collaborator = collaboratorTasks.find(
+        (collaboratorTask) =>
+          Number(collaboratorTask.taskId) === Number(task.id),
     );
-    if (task.userId === userId) {
+
+    if (Number(task.userId) === Number(userId)) {
       return {
         ...task.toJSON(),
         role: 'owner',
       };
     }
+
     return {
       ...task.toJSON(),
-      role: collaborator.role,
+      role: collaborator?.role,
     };
   });
 
-  const result = {allTasksDetails, totalTasks, totalPages};
+  const result = {
+    allTasksDetails,
+    totalTasks,
+    totalPages,
+  };
+
   await redisClient.set(
       cacheKey,
       JSON.stringify(result),
-      {
-        EX: 60,
-      },
+      {EX: 60},
   );
+
   return result;
 };
 
 // Get Particular Task
 const getParticularTaskService = async (taskId, userId) => {
   const role = await checkTaskAccess(taskId, userId);
+
+  if (!role) {
+    throw new AppError('Task not found', 404);
+  }
+
   const task = await Task.findOne({
     where: {
       id: taskId,
     },
   });
+
+  if (!task) {
+    throw new AppError('Task not found', 404);
+  }
+
   return {
     ...task.toJSON(),
     role,
@@ -210,7 +252,10 @@ const updateTaskService = async (taskId, userId, taskData) => {
   const role = await checkTaskAccess(taskId, userId);
 
   if (role !== 'owner' && role !== 'editor') {
-    throw new AppError(`you don't have access to update the task`, 403);
+    throw new AppError(
+        `you don't have access to update the task`,
+        403,
+    );
   }
 
   const updatedTask = await sequelize.transaction(async (transaction) => {
@@ -260,7 +305,8 @@ const updateTaskService = async (taskId, userId, taskData) => {
           transaction,
       );
     }
-    if (changes['priority']) {
+
+    if (changes.priority) {
       await createAuditLog(
           userId,
           taskId,
@@ -269,7 +315,11 @@ const updateTaskService = async (taskId, userId, taskData) => {
           transaction,
       );
     }
-    if (changes['status'] && changes.status.newValue === 'completed') {
+
+    if (
+      changes.status &&
+      changes.status.newValue === 'completed'
+    ) {
       await createAuditLog(
           userId,
           taskId,
@@ -296,8 +346,12 @@ const deleteTaskService = async (taskId, userId) => {
   const role = await checkTaskAccess(taskId, userId);
 
   if (role !== 'owner') {
-    throw new AppError(`you don't have access to delete the task`, 403);
+    throw new AppError(
+        `you don't have access to delete the task`,
+        403,
+    );
   }
+
   const deletedTask = await sequelize.transaction(async (transaction) => {
     const task = await Task.findOne({
       where: {
@@ -323,11 +377,14 @@ const deleteTaskService = async (taskId, userId) => {
         },
         transaction,
     );
+
     await task.destroy({transaction});
+
     return task;
   });
 
   await cancelTaskReminder(taskId);
+  await enqueueCalendarDelete(taskId, userId);
 
   return deletedTask;
 };

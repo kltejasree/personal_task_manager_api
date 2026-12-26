@@ -7,11 +7,16 @@
   "type": "module",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js",
+    "start": "node server.js",
     "dev": "nodemon --env-file='.env' --watch app.js",
     "worker": "node workers/taskWorker.js",
+    "test": "node --env-file=.env.test --experimental-vm-modules node_modules/jest/bin/jest.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "transform": {}
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1191.0",
@@ -38,7 +43,10 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
     "eslint-config-google": "^0.14.0",
+    "jest": "^30.5.2",
+    "jest-environment-node": "^30.5.2",
     "nodemon": "^3.1.14",
-    "sequelize-cli": "^6.6.5"
+    "sequelize-cli": "^6.6.5",
+    "supertest": "^7.3.2"
   }
 }

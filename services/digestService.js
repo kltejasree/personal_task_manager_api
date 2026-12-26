@@ -9,19 +9,32 @@ const generateDailyDigest = async () => {
       isEmailVerified: true,
     },
   });
+
   const now = new Date();
 
-  const indiaDate = new Intl.DateTimeFormat('en-CA', {
+  const dateParts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(now);
+  }).formatToParts(now);
 
-  const startOfToday = new Date(`${indiaDate}T00:00:00+05:30`);
+  const year = dateParts.find((part) =>
+    part.type === 'year').value;
+  const month = dateParts.find((part) =>
+    part.type === 'month').value;
+  const day = dateParts.find((part) =>
+    part.type === 'day').value;
 
-  const startOfTomorrow = new Date(startOfToday);
-  startOfTomorrow.setUTCDate(startOfTomorrow.getUTCDate() + 1);
+  const indiaDate = `${year}-${month}-${day}`;
+
+  const startOfToday = new Date(
+      `${indiaDate}T00:00:00+05:30`,
+  );
+
+  const startOfTomorrow = new Date(
+      startOfToday.getTime() + 24 * 60 * 60 * 1000,
+  );
 
   for (const user of users) {
     const tasks = await Task.findAll({
@@ -36,7 +49,8 @@ const generateDailyDigest = async () => {
 
     const dueToday = tasks.filter((task) => {
       const dueDate = new Date(task.dueDate);
-      return dueDate >= startOfToday;
+      return dueDate >= startOfToday &&
+        dueDate < startOfTomorrow;
     });
 
     const overdue = tasks.filter((task) => {
@@ -57,6 +71,7 @@ const generateDailyDigest = async () => {
           highPriority,
         },
     );
+
     logger.info(`Daily digest prepared for ${user.email}`, {
       dueToday: dueToday.length,
       overdue: overdue.length,
