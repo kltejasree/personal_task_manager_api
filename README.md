@@ -1,81 +1,97 @@
 # Personal Task Manager API
 
-A RESTful API built using **Node.js, Express.js, Sequelize, and MySQL** that allows users to securely manage their personal tasks.
-
-Users can register, log in, create tasks, update tasks, delete tasks, and retrieve tasks with filtering and sorting options.
+A RESTful Task Management API built using Node.js, Express.js, and MySQL. It allows users to manage personal tasks, collaborate with other users, upload attachments, receive reminders, and synchronize tasks with Google Calendar.
 
 ## Features
 
-### 1. Authentication
+### 1. Authentication and Authorization
 - User registration and login.
 - Password hashing using bcrypt.
 - JWT-based authentication.
-- Protected task routes.
-- Users can access only their own tasks.
+- Email OTP verification.
+- Role-based access control.
+- Admin-only routes.
+- Login rate limiting.
 
 ### 2. Task Management
-- Create new tasks.
-- Retrieve all tasks.
-- Retrieve a particular task by ID.
-- Update existing tasks.
-- Delete tasks.
-- Associate tasks with individual users.
+- Create, retrieve, update, and delete tasks.
+- Set task priorities: Low, Medium, High.
+- Manage task statuses: Pending, Completed.
+- Filter tasks by priority, status, and due date.
+- Sort tasks.
+- Pagination support.
+- Soft deletion of tasks.
 
-### 3. Filtering and Sorting
-- Filter tasks by priority.
-- Filter tasks by status.
-- Filter tasks by due-date range.
-- Sort tasks by priority.
-- Sort tasks by due date in ascending or descending order.
+### 3. Task Collaboration
+- Share tasks with other users.
+- Support three collaborator roles:
+  - Owner
+  - Editor
+  - Viewer
+- Manage collaborator permissions.
+- Restrict task operations based on roles.
 
-### 4. Validation and Error Handling
-- Joi validation for user registration and login.
-- Joi validation for task creation and update requests.
-- Validation of filtering and sorting parameters.
-- Centralized error handling using a custom `AppError` class.
-- Global error-handling middleware.
+### 4. Attachment Management
+- Upload task attachments.
+- Download and delete attachments.
+- Validate file types and file sizes.
+- Store files using MinIO object storage.
 
-### 5. API Documentation
-- Swagger documentation for all API endpoints.
-- JWT authentication support in Swagger UI.
-- Test API endpoints directly through Swagger UI.
+### 5. Google Calendar Integration
+- Connect Google Calendar using OAuth 2.0.
+- Create calendar events for tasks.
+- Update existing calendar events.
+- Delete calendar events.
+- Encrypt Google OAuth tokens.
 
-### 6. Logging
-- Winston logging for authentication and task CRUD operations.
-- Display log messages in the terminal.
-- Store general application logs in `combined.log`.
-- Store error logs separately in `error.log`.
+### 6. Background Jobs and Notifications
+- Schedule task reminders.
+- Send reminder emails.
+- Generate daily task digest emails.
+- Process background jobs using BullMQ.
+- Use Redis for job queues.
 
-### 7. Rate Limiting
-- Manual rate limiting without external rate-limiting libraries.
-- Tracks requests using client IP addresses.
-- Allows a maximum of 5 requests within a 1-minute window per IP.
-- Returns HTTP 429 when the request limit is exceeded.
-- Applied to authentication routes.
+### 7. Audit Logging
+- Track task creation, updates, and deletion.
+- Maintain task activity history.
+- Record priority and status changes.
+- Allow administrators to view all audit logs.
+- Allow authorized users to view task-specific audit logs.
 
-**Note:** The current implementation uses in-memory storage. Request counters are lost when the application restarts, and separate server instances maintain separate counters.
+### 8. Additional Features
+- Redis-based task caching.
+- Database transactions.
+- Centralized error handling.
+- Request validation using Joi.
+- API documentation using Swagger.
+- Logging using Winston.
 
-### 8. Code Quality
-- ESLint configured for identifying potential code errors.
-- Follows consistent JavaScript coding standards.
+---
 
 ## Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Node.js | JavaScript runtime |
-| Express.js | Backend framework |
+| Node.js | Backend runtime |
+| Express.js | Web framework |
 | MySQL | Relational database |
-| Sequelize | ORM for database operations |
-| MySQL2 | MySQL database driver |
+| Sequelize | ORM |
+| JWT | Authentication |
 | bcrypt | Password hashing |
-| JSON Web Token | Authentication |
-| Joi | Request data validation |
-| dotenv | Environment variable management |
+| Joi | Request validation |
+| Redis | Caching and job queue support |
+| BullMQ | Background job processing |
+| MinIO | Object storage |
+| Google OAuth 2.0 | Google authentication |
+| Google Calendar API | Calendar synchronization |
+| Nodemailer | Email notifications |
+| Jest | Automated testing |
+| Supertest | API integration testing |
+| Docker | Containerization |
 | Swagger | API documentation |
-| Nodemon | Automatic server restart |
 | Winston | Application logging |
-| ESLint | Code quality and linting |
+
+---
 
 ## Project Structure
 
@@ -83,317 +99,311 @@ Users can register, log in, create tasks, update tasks, delete tasks, and retrie
 Personal_Task_Manager_API/
 │
 ├── config/
-│   ├── index.js
-│   ├── database.js
-│   ├── config.cjs
-│ 
-│
+├── connections/
 ├── controllers/
-│   ├── loginController.js
-│   ├── registrationController.js
-│   └── taskController.js
-│
 ├── middleware/
-│   ├── authMiddleware.js
-│   ├── errorMiddleware.js
-│   └── rateLimiter.js
-│
 ├── migrations/
-│
 ├── models/
-│   ├── index.js
-│   ├── taskModel.js
-│   └── userModel.js
-│
+├── queues/
 ├── routes/
-│   ├── index.js
-│   ├── loginRoutes.js
-│   ├── registerRoutes.js
-│   └── taskRoutes.js
-│
 ├── services/
-│   ├── authService.js
-│   └── taskService.js
-│
-├── swagger/
-│   ├── swagger.js
-|
+├── tests/
+│   ├── unit/
+│   └── integration/
 ├── utils/
-│   ├── appError.js
-│   ├── logger.js
-│   └── testconnection.js
-│
-├── logs/
-│   ├── combined.log
-│   └── error.log
-|
 ├── validations/
-│   ├── authValidation.js
-│   ├── taskValidation.js
+├── workers/
 │
-├── .env
-├── .env.example
-├── .gitignore
-├── .sequelizerc
-├── eslint.config.js
 ├── app.js
+├── server.js
 ├── package.json
-└── package-lock.json
-
+├── docker-compose.yml
+├── .sequelizerc
+└── README.md
 ```
+
+---
 
 ## Installation and Setup
 
-### 1. Clone the repository
+### Prerequisites
+
+Make sure you have installed:
+
+- Node.js
+- npm
+- MySQL
+- Redis
+- Docker and Docker Compose (for containerized setup)
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/kltejasree/personal_task_manager_api.git
+git clone git@github.com:kltejasree/personal_task_manager_api.git
 ```
 
-### 2. Navigate to the project directory
+Navigate to the project directory:
 
 ```bash
-cd personal_task_manager_api
+cd Personal_Task_Manager_API
 ```
 
-### 3. Install dependencies
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 4. Configure environment variables
+### 3. Configure Environment Variables
 
-Create a `.env` file in the root directory.
+Create a `.env` file in the project root.
 
-Add your database and JWT configuration:
+Configure the following settings according to your environment:
 
 ```env
-PORT=3000
+PORT=
 
-DB_HOST=localhost
-DB_USER=your_database_username
-DB_PASSWORD=your_database_password
-DB_NAME=personal_task_manager
-DB_PORT=3306
+DB_HOST=
+DB_PORT=
+DB_NAME=
+DB_USER=
+DB_PASSWORD=
 
-JWT_SECRET=your_secret_key
-JWT_EXPIRES_IN=1h
+JWT_SECRET=
+
+REDIS_URL=
+
+EMAIL_HOST=
+EMAIL_PORT=
+EMAIL_USER=
+EMAIL_PASSWORD=
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=
+
+TOKEN_ENCRYPTION_KEY=
+
+MINIO_ENDPOINT=
+MINIO_PORT=
+MINIO_ACCESS_KEY=
+MINIO_SECRET_KEY=
+MINIO_BUCKET=
 ```
 
-Replace the example values with your actual configuration. Make sure the environment variable names match those used in your application.
+Use the actual environment variable names defined in your application configuration.
 
-**Important:** Do not commit your `.env` file or expose your database credentials and JWT secret.
+**Important:** Never commit `.env` files, passwords, API credentials, or encryption keys to GitHub.
 
-### 5. Create the database
+### 4. Database Setup
 
-Create the MySQL database:
+Create your MySQL database and configure the database credentials.
 
-```sql
-CREATE DATABASE personal_task_manager;
-```
-
-### 6. Run database migrations
+Run Sequelize migrations:
 
 ```bash
 npx sequelize-cli db:migrate
 ```
 
-### 7. Start the application
+### 5. Start the Application
 
-For development:
+Development mode:
 
 ```bash
 npm run dev
 ```
 
-For production:
+Production mode:
 
 ```bash
 npm start
 ```
 
-The server runs at:
+The API will run on the configured port.
+
+---
+
+## Docker Setup
+
+The project supports Docker Compose for running its services.
+
+Start the containers:
+
+```bash
+docker compose up --build
+```
+
+Stop the containers:
+
+```bash
+docker compose down
+```
+
+The project uses the following services:
+
+- API server
+- Background worker
+- MySQL
+- Redis
+- MinIO
+
+---
+
+## API Endpoints
+
+Base URL:
 
 ```text
 http://localhost:3000
 ```
 
-## API Endpoints
-
-### Authentication APIs
+### Authentication
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/auth/register` | Register a new user |
-| POST | `/auth/login` | Login an existing user |
+| POST | `/auth/register` | Register a user |
+| POST | `/auth/otp` | Verify email OTP |
+| POST | `/auth/login` | Login |
+| GET | `/auth/google` | Start Google OAuth |
+| GET | `/auth/google/callback` | Google OAuth callback |
+| GET | `/auth/google/token` | Retrieve Google connection details |
+| DELETE | `/auth/google` | Disconnect Google Calendar |
 
-### Task APIs
-
-All task endpoints require JWT authentication.
+### Tasks
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/tasks` | Create a new task |
-| GET | `/tasks` | Retrieve all tasks |
-| GET | `/tasks/:id` | Retrieve a task by ID |
+| POST | `/tasks` | Create a task |
+| GET | `/tasks` | Retrieve all accessible tasks |
+| GET | `/tasks/:id` | Retrieve a particular task |
 | PUT | `/tasks/:id` | Update a task |
 | DELETE | `/tasks/:id` | Delete a task |
 
-## Task Request Examples
+### Collaborators
 
-### 1. Create a Task
-
-**Endpoint:**
-
-```http
-POST /tasks
-```
-
-**Request Body:**
-
-```json
-{
-    "title": "Complete project",
-    "description": "Complete Personal Task Manager API",
-    "priority": "high",
-    "dueDate": "2026-12-15",
-    "status": "pending"
-}
-```
-
-### 2. Get Tasks with Filters
-
-**Endpoint:**
-
-```http
-GET /tasks?priority=high&status=pending
-```
-
-Available query parameters:
-
-| Parameter | Description | Example |
+| Method | Endpoint | Description |
 |---|---|---|
-| priority | Filter by priority | `high` |
-| status | Filter by status | `pending` |
-| fromDate | Start due date | `2026-12-01` |
-| toDate | End due date | `2026-12-31` |
-| sortBy | Sort field | `dueDate` |
-| order | Sorting order | `ASC` or `DESC` |
+| POST | `/tasks/:taskId/collaborators` | Add a collaborator |
+| GET | `/tasks/:taskId/collaborators` | Get collaborators |
+| DELETE | `/tasks/:taskId/collaborators/:collaboratorId` | Remove a collaborator |
 
-## Authentication
+### Attachments
 
-This project uses JSON Web Tokens (JWT) to protect task-related endpoints.
+The attachment routes support uploading, listing, downloading, and deleting task attachments.
 
-Authentication steps:
+### Audit Logs
 
-1. Register a new user.
-2. Log in using the registered credentials.
-3. Receive an authentication token.
-4. Include the token in the Authorization header when accessing protected endpoints.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/audit-logs` | Retrieve all audit logs (Admin only) |
+| GET | `/:taskId/audit-logs` | Retrieve task-specific audit logs |
 
-**Authorization Header:**
+All protected endpoints require a valid JWT Bearer token.
+
+Example:
 
 ```text
 Authorization: Bearer <your_jwt_token>
 ```
 
-## Swagger API Documentation
+---
 
-Swagger UI is available at:
+## API Documentation
+
+Swagger documentation is available at:
 
 ```text
 http://localhost:3000/api-docs
 ```
 
-You can use Swagger UI to:
+Use Swagger UI to explore API endpoints, request parameters, and response formats.
 
-- View all available API endpoints.
-- Understand request bodies and query parameters.
-- View API response descriptions.
-- Authorize using a JWT token.
-- Test API endpoints directly from the browser.
+---
 
-## Rate Limiting
+## Automated Testing
 
-Manual rate limiting is implemented using Express middleware without an external rate-limiting package.
+The project uses Jest and Supertest for automated testing.
 
-- Client IP addresses are used to track requests.
-- Each IP address is allowed up to 5 requests within a 1-minute window.
-- Requests exceeding the configured limit receive an HTTP 429 response.
-- Rate limiting is applied to authentication routes.
+Testing includes:
 
-**Example response:**
+### Unit Testing
+- Authentication validation.
+- Task validation.
+- Google Calendar service.
+- Background worker.
+- Reminder scheduling.
+- Daily digest service.
+- Audit log service.
+- Audit log controller.
 
-```json
-{
-    "message": "Too many requests. Please try again later."
-}
-```
+### Integration Testing
+- Authentication APIs.
+- Task CRUD operations.
+- Collaborator management.
+- Attachment management.
+- Google OAuth integration.
 
-The current implementation uses in-memory storage. Request counters are lost when the application restarts, and separate server instances maintain separate counters.
+### Run Tests
 
-## Logging
-
-Winston is used for application logging.
-
-The application stores logs in the `logs` directory:
-
-| File | Purpose |
-|---|---|
-| `combined.log` | Stores general application logs |
-| `error.log` | Stores error-level logs |
-
-Log messages can also be viewed in the server terminal.
-
-Sensitive information such as passwords, JWT tokens, and secret keys should never be logged.
-
-## Error Handling
-
-The application uses centralized error-handling middleware to manage API errors.
-
-A custom `AppError` class is used to create application errors with appropriate HTTP status codes.
-
-Common HTTP status codes:
-
-| Status Code | Description |
-|---|---|
-| 200 | Successful request |
-| 201 | Resource created successfully |
-| 400 | Bad request |
-| 401 | Unauthorized |
-| 403 | Forbidden |
-| 404 | Resource not found |
-| 409 | Conflict |
-| 429 | Too many requests |
-| 500 | Internal server error |
-
-## Code Quality
-
-ESLint is configured to identify potential errors and maintain consistent code quality.
-
-Run the following command to check the project:
+Run the complete test suite:
 
 ```bash
-npm run lint
+npm test -- --runInBand
 ```
 
-If a fix script is configured, run:
+Run a specific test file:
 
 ```bash
-npm run lint:fix
+npm test -- --runInBand tests/integration/task.test.js
 ```
 
-## Database
+Generate code coverage:
 
-The application uses MySQL as its relational database and Sequelize as the ORM.
+```bash
+npm test -- --runInBand --coverage
+```
 
-The main database tables are:
+Tests use a separate test environment and database to avoid affecting development data.
 
-- **Users:** Stores user account details and hashed passwords.
-- **Tasks:** Stores task details associated with individual users.
+---
 
-Each task is associated with a user through a foreign key.
+## Background Worker
 
-Database migrations are used to manage changes to the database schema.
+The application uses BullMQ and Redis to process asynchronous jobs.
 
+The worker handles:
+
+- Task reminder emails.
+- Daily task digest emails.
+- Google Calendar event creation.
+- Google Calendar event updates.
+- Google Calendar event deletion.
+
+Start the worker separately when running without Docker:
+
+```bash
+npm run worker
+```
+
+---
+
+## Security
+
+Security measures implemented in this project include:
+
+- Password hashing using bcrypt.
+- JWT authentication.
+- Role-based authorization.
+- Joi request validation.
+- Login rate limiting.
+- OAuth state validation.
+- Encryption of Google OAuth tokens.
+- File type and size validation.
+- Restricted collaborator permissions.
+- Environment-based configuration.
+
+---
+
+## License
+
+This project is developed for learning and development purposes.
