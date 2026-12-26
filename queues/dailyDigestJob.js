@@ -22,6 +22,7 @@ const scheduleDailyDigest = async () => {
         },
       },
   );
+
   logger.info('Daily task digest scheduled for 9 AM');
 };
 

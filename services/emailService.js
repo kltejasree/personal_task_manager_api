@@ -21,7 +21,7 @@ const sendTaskReminderEmail = async (email, task) => {
 };
 
 const sendDailyDigestEmail = async (email, username, tasks) => {
-  await transporter.sendMail({
+  const info = await transporter.sendMail({
     from: config.mail.user,
     to: email,
     subject: 'Your Daily Task Digest',
@@ -36,6 +36,13 @@ const sendDailyDigestEmail = async (email, username, tasks) => {
     ${tasks.highPriority.map((task) => `- ${task.title}`).join('\n')}
     Have a productive day!`,
 
+  });
+  logger.info('Daily digest email SMTP response', {
+    to: email,
+    messageId: info.messageId,
+    accepted: info.accepted,
+    rejected: info.rejected,
+    pending: info.pending,
   });
 };
 
